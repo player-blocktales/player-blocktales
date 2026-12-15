@@ -5,305 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>THE IMPOSSIBLE GAME</title>
 <style>
-  * {
-    box-sizing: border-box;
-    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
-    user-select: none;
-  }
-  body {
-    margin: 0;
-    background: #ffffcc;
-    background-image: radial-gradient(#cccccc 1px, transparent 1px);
-    background-size: 20px 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    overflow: hidden;
-  }
-  #game-window {
-    width: 95vw;
-    max-width: 740px;
-    height: 560px;
-    background: #ffffff;
-    border: 6px solid #000000;
-    box-shadow: 10px 10px 0px #000000;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition: transform 0.3s ease;
-  }
-  .upside-down {
-    transform: rotate(180deg);
-  }
-  #title-bar {
-    background: #000080;
-    color: #ffffff;
-    padding: 6px 12px;
-    font-weight: bold;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 4px solid #000;
-    z-index: 20;
-  }
-  #screen {
-    flex: 1;
-    position: relative;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: center;
-    overflow: hidden;
-    background-size: 100% 100%;
-    background-position: center;
-    background-repeat: no-repeat;
-  }
-
-  /* ==================== INTRO ANIMATION ==================== */
-  #intro-screen {
-    position: absolute;
-    inset: 0;
-    background: #ffffff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 30;
-    transition: opacity 0.7s ease;
-  }
-  #intro-pic {
-    width: 95%;
-    height: 90%;
-    object-fit: contain;
-    animation: spinIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-               floatBob 1.2s ease-in-out 0.85s infinite;
-  }
-  @keyframes spinIn {
-    0% {
-      transform: scale(0.05) rotate(-720deg);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1) rotate(0deg);
-      opacity: 1;
-    }
-  }
-  @keyframes floatBob {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-14px);
-    }
-  }
-
-  /* ==================== MENU FADE IN ==================== */
-  .menu-fade-in {
-    animation: fadeInMenu 0.8s ease forwards;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  @keyframes fadeInMenu {
-    from { opacity: 0; transform: scale(0.97); }
-    to { opacity: 1; transform: scale(1); }
-  }
-
-  /* Bigger Logo at Top Center */
-  #logo-img {
-    display: block;
-    margin: 0 auto 10px auto;
-    width: 92%;
-    max-height: 205px;
-    object-fit: contain;
-  }
-
-  /* All 4 Buttons Equal Size */
-  #menu-buttons-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 230px);
-    gap: 14px 28px;
-    align-items: center;
-    justify-content: center;
-    margin-top: 4px;
-  }
-  .btn-slot {
-    width: 230px;
-    height: 95px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    transition: transform 0.08s;
-  }
-  .btn-slot:hover {
-    transform: scale(1.07) rotate(-2deg);
-  }
-  .btn-slot:active {
-    transform: scale(0.95);
-  }
-  .img-btn {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
-  }
-
-  /* ==================== TOP-LEFT MINI AMONG US & GRAVE ==================== */
-  #mini-amogus-wrap {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    width: 58px;
-    height: 58px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 25;
-  }
-  #mini-amogus-img {
-    width: 54px;
-    height: 54px;
-    object-fit: contain;
-    cursor: pointer;
-    transition: transform 0.08s;
-  }
-  #mini-amogus-img:active {
-    transform: scale(0.85) rotate(12deg);
-  }
-  #mini-grave-img {
-    width: 56px;
-    height: 56px;
-    object-fit: contain;
-  }
-  #boom-emoji {
-    font-size: 48px;
-    line-height: 1;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-  }
-
-  h1 {
-    font-size: 32px;
-    margin: 12px 0;
-    color: #ff0000;
-    text-shadow: 3px 3px 0px #000;
-    transform: rotate(-2deg);
-  }
-  .paint-btn {
-    background: #00ff00;
-    border: 4px solid #000;
-    padding: 10px 22px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 4px 4px 0px #000;
-    margin: 10px;
-  }
-  .paint-btn:hover {
-    transform: scale(1.06) rotate(-1deg);
-  }
-  /* Shadowed Credits Text Only */
-  .credits-container {
-    margin-top: 75px;
-    padding: 10px 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-  }
-  .credits-text {
-    font-size: 23px;
-    font-weight: bold;
-    color: #111111;
-    margin: 12px 0;
-    line-height: 1.5;
-    text-shadow: 2px 2px 0px #ffffff, 4px 4px 6px rgba(0, 0, 0, 0.55);
-  }
-  #troll-toast {
-    position: absolute;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #ff0000;
-    color: #ffff00;
-    border: 4px solid #000;
-    padding: 8px 16px;
-    font-weight: bold;
-    font-size: 16px;
-    box-shadow: 4px 4px 0px #000;
-    display: none;
-    z-index: 50;
-    white-space: nowrap;
-  }
-  /* Jumpscare Overlay - NO SHAKING */
-  #jumpscare-overlay {
-    position: absolute;
-    inset: 0;
-    background: #ffffff;
-    z-index: 999;
-    display: none;
-    justify-content: center;
-    align-items: center;
-  }
-  #jumpscare-pic {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
+  * { box-sizing: border-box; font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif; user-select: none; }
+  body { margin: 0; background: #ffffcc; background-image: radial-gradient(#cccccc 1px, transparent 1px); background-size: 20px 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+  #game-window { width: 95vw; max-width: 740px; height: 560px; background: #ffffff; border: 6px solid #000000; box-shadow: 10px 10px 0px #000000; position: relative; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.3s ease; }
+  .upside-down { transform: rotate(180deg); }
+  #title-bar { background: #000080; color: #ffffff; padding: 6px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #000; z-index: 20; }
+  #screen { flex: 1; position: relative; padding: 14px 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; overflow: hidden; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; }
+  #intro-screen { position: absolute; inset: 0; background: #ffffff; display: flex; justify-content: center; align-items: center; z-index: 30; transition: opacity 0.7s ease; }
+  #intro-pic { width: 95%; height: 90%; object-fit: contain; animation: spinIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatBob 1.2s ease-in-out 0.85s infinite; }
+  @keyframes spinIn { 0% { transform: scale(0.05) rotate(-720deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+  @keyframes floatBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-14px); } }
+  .menu-fade-in { animation: fadeInMenu 0.8s ease forwards; }
+  @keyframes fadeInMenu { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+  #logo-img { display: block; margin: 0 auto 10px auto; width: 92%; max-height: 205px; object-fit: contain; }
+  #menu-buttons-grid { display: grid; grid-template-columns: repeat(2, 230px); gap: 14px 28px; align-items: center; justify-content: center; margin-top: 4px; }
+  .btn-slot { width: 230px; height: 95px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.08s; }
+  .btn-slot:hover { transform: scale(1.07) rotate(-2deg); }
+  .btn-slot:active { transform: scale(0.95); }
+  .img-btn { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  #mini-amogus-wrap { position: absolute; top: 10px; left: 10px; width: 58px; height: 58px; display: flex; justify-content: center; align-items: center; z-index: 25; }
+  #mini-amogus-img { width: 54px; height: 54px; object-fit: contain; cursor: pointer; transition: transform 0.08s; }
+  #mini-amogus-img:active { transform: scale(0.85) rotate(12deg); }
+  #mini-grave-img { width: 56px; height: 56px; object-fit: contain; }
+  #boom-emoji { font-size: 48px; line-height: 1; transition: opacity 0.4s ease, transform 0.4s ease; }
+  h1 { font-size: 32px; margin: 12px 0; color: #ff0000; text-shadow: 3px 3px 0px #000; transform: rotate(-2deg); }
+  .paint-btn { background: #00ff00; border: 4px solid #000; padding: 10px 22px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 4px 4px 0px #000; margin: 10px; }
+  .paint-btn:hover { transform: scale(1.06) rotate(-1deg); }
+  .credits-container { margin-top: 75px; padding: 10px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+  .credits-text { font-size: 23px; font-weight: bold; color: #111111; margin: 12px 0; line-height: 1.5; text-shadow: 2px 2px 0px #ffffff, 4px 4px 6px rgba(0, 0, 0, 0.55); }
+  #troll-toast { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: #ff0000; color: #ffff00; border: 4px solid #000; padding: 8px 16px; font-weight: bold; font-size: 16px; box-shadow: 4px 4px 0px #000; display: none; z-index: 50; white-space: nowrap; }
+  #jumpscare-overlay { position: absolute; inset: 0; background: #ffffff; z-index: 999; display: none; justify-content: center; align-items: center; }
+  #jumpscare-pic { width: 100%; height: 100%; object-fit: contain; }
 </style>
 </head>
 <body>
-
 <div id="game-window">
-  <div id="title-bar">
-    <span>The_Impossible_Game.exe - Paint</span>
-    <span>[ _ ] [ □ ] [ X ]</span>
-  </div>
+  <div id="title-bar"><span>The_Impossible_Game.exe - Paint</span><span>[ _ ] [ □ ] [ X ]</span></div>
   <div id="screen"></div>
   <div id="troll-toast"></div>
-
-  <!-- Fake Exit Jumpscare Screen -->
-  <div id="jumpscare-overlay">
-    <img id="jumpscare-pic" src="" alt="JUMPSCARE">
-  </div>
+  <div id="jumpscare-overlay"><img id="jumpscare-pic" src="" alt="JUMPSCARE"></div>
 </div>
-
 <script>
-// =========================================================
-// 🎨 ALL YOUR MS PAINT DRAWINGS
-// =========================================================
 const CUSTOM_ART = {
   intro: "Untitled11_20261215153805.png",
   logo: "Untitled8_20261214233043.png",
-
   playBtn: "Untitled8_20261214231641.png",
   playHover: "Untitled10_20261215150623.png",
-
   creditsBtn: "Untitled8_20261214231546.png",
   creditsHover: "Untitled10_20261215151632.png",
-
   settingsBtn: "Untitled8_20261214231611.png",
   settingsHover: "Untitled10_20261215151203.png",
-
   exitBtn: "Untitled8_20261214231632.png",
   exitHover: "Untitled10_20261215151027.png",
-
   creditsBg: "Untitled9_20261215143104.png",
   jumpscare: "Untitled9_20261215143149.png",
-
   miniAmogus: "amoungus.jpeg",
   grave: "Untitled12_20261215155313.png"
 };
 
-// =========================================================
-// 🔊 SOUNDS (DDLC POP, BRUH, QUIET TINY POOF EXPLOSION)
-// =========================================================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playDdlcClick() {
@@ -315,10 +74,8 @@ function playDdlcClick() {
   osc.frequency.exponentialRampToValueAtTime(1150, audioCtx.currentTime + 0.08);
   gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.09);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.09);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.09);
 }
 
 function playBruhSound() {
@@ -327,175 +84,194 @@ function playBruhSound() {
   const osc = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
-
   osc.type = "sawtooth";
   osc.frequency.setValueAtTime(118, now);
   osc.frequency.linearRampToValueAtTime(105, now + 0.25);
   osc.frequency.exponentialRampToValueAtTime(72, now + 0.75);
-
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(420, now);
   filter.frequency.linearRampToValueAtTime(260, now + 0.75);
-
   gain.gain.setValueAtTime(0.01, now);
   gain.gain.linearRampToValueAtTime(0.55, now + 0.06);
   gain.gain.setValueAtTime(0.5, now + 0.45);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc.start(now);
-  osc.stop(now + 0.8);
+  osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.8);
 }
 
-// Quiet, tiny poof explosion sound
 function playTinyPoof() {
   if (audioCtx.state === "suspended") audioCtx.resume();
   const now = audioCtx.currentTime;
   const bufferSize = audioCtx.sampleRate * 0.25;
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) {
-    data[i] = Math.random() * 2 - 1;
-  }
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
   const noise = audioCtx.createBufferSource();
   noise.buffer = buffer;
-
   const filter = audioCtx.createBiquadFilter();
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(380, now);
   filter.frequency.exponentialRampToValueAtTime(80, now + 0.25);
-
   const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.14, now); // Quiet volume!
+  gain.gain.setValueAtTime(0.14, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-
-  noise.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
   noise.start(now);
 }
 
-// Play DDLC click ONLY on standard buttons (not Exit or mini Among Us)
-document.addEventListener("click", (e) => {
+document.addEventListener("click", function(e) {
   if (e.target.closest("#slot-exit") || e.target.closest("#mini-amogus-wrap")) return;
-  if (e.target.closest("button") || e.target.closest(".btn-slot")) {
-    playDdlcClick();
-  }
+  if (e.target.closest("button") || e.target.closest(".btn-slot")) playDdlcClick();
 });
 
 const screen = document.getElementById("screen");
-
-Use code with caution.
-// Top-left Among Us persistent state (never comes back once exploded!)
 let amogusClicks = 0;
 let amogusExploded = false;
-// ==================== INTRO SEQUENCE ====================
+
 function playIntro() {
-screen.style.backgroundImage = "none";
-screen.innerHTML = <div id="intro-screen"> <img id="intro-pic" src="${CUSTOM_ART.intro}" alt="Eshaal Awan presents..."> </div>;
-// Spin in (0.85s) + Float (1.6s) -> Fade out at 2.45s -> Menu fades in at 3.15s
-setTimeout(() => {
-const intro = document.getElementById("intro-screen");
-if (intro) intro.style.opacity = "0";
-}, 2450);
-setTimeout(() => {
-showMenu(true);
-}, 3150);
+  screen.style.backgroundImage = "none";
+  screen.innerHTML = "";
+  const introDiv = document.createElement("div");
+  introDiv.id = "intro-screen";
+  const introImg = document.createElement("img");
+  introImg.id = "intro-pic";
+  introImg.src = CUSTOM_ART.intro;
+  introDiv.appendChild(introImg);
+  screen.appendChild(introDiv);
+  setTimeout(function() { introDiv.style.opacity = "0"; }, 2450);
+  setTimeout(function() { showMenu(true); }, 3150);
 }
-// ==================== MAIN MENU ====================
-function showMenu(withFade = false) {
-screen.style.backgroundImage = "none";
-const cornerHtml = amogusExploded
-? <img id="mini-grave-img" src="${CUSTOM_ART.grave}" alt="RIP Bro">
-: <img id="mini-amogus-img" src="${CUSTOM_ART.miniAmogus}" alt="Sus" onclick="tapMiniAmogus()">;
-screen.innerHTML = `
 
-${cornerHtml}
-`;
+function makeButtonSlot(id, normalSrc, hoverSrc, clickHandler) {
+  const slot = document.createElement("div");
+  slot.className = "btn-slot";
+  slot.id = id;
+  const img = document.createElement("img");
+  img.src = normalSrc;
+  img.className = "img-btn";
+  slot.onmouseenter = function() { img.src = hoverSrc; };
+  slot.onmouseleave = function() { img.src = normalSrc; };
+  slot.onclick = clickHandler;
+  slot.appendChild(img);
+  return slot;
 }
-function swapImg(imgId, newSrc) {
-const el = document.getElementById(imgId);
-if (el) el.src = newSrc;
+
+function showMenu(withFade) {
+  screen.style.backgroundImage = "none";
+  screen.innerHTML = "";
+  const cornerWrap = document.createElement("div");
+  cornerWrap.id = "mini-amogus-wrap";
+  if (amogusExploded) {
+    const graveImg = document.createElement("img");
+    graveImg.id = "mini-grave-img";
+    graveImg.src = CUSTOM_ART.grave;
+    cornerWrap.appendChild(graveImg);
+  } else {
+    const amogusImg = document.createElement("img");
+    amogusImg.id = "mini-amogus-img";
+    amogusImg.src = CUSTOM_ART.miniAmogus;
+    amogusImg.onclick = tapMiniAmogus;
+    cornerWrap.appendChild(amogusImg);
+  }
+  screen.appendChild(cornerWrap);
+
+  const menuWrap = document.createElement("div");
+  if (withFade) menuWrap.className = "menu-fade-in";
+  menuWrap.style.cssText = "width:100%; display:flex; flex-direction:column; align-items:center;";
+  const logoImg = document.createElement("img");
+  logoImg.id = "logo-img";
+  logoImg.src = CUSTOM_ART.logo;
+  menuWrap.appendChild(logoImg);
+
+  const grid = document.createElement("div");
+  grid.id = "menu-buttons-grid";
+  grid.appendChild(makeButtonSlot("slot-play", CUSTOM_ART.playBtn, CUSTOM_ART.playHover, startPlayPlaceholder));
+  grid.appendChild(makeButtonSlot("slot-credits", CUSTOM_ART.creditsBtn, CUSTOM_ART.creditsHover, showCredits));
+  grid.appendChild(makeButtonSlot("slot-settings", CUSTOM_ART.settingsBtn, CUSTOM_ART.settingsHover, triggerSettingsTroll));
+  grid.appendChild(makeButtonSlot("slot-exit", CUSTOM_ART.exitBtn, CUSTOM_ART.exitHover, triggerFakeExit));
+  menuWrap.appendChild(grid);
+  screen.appendChild(menuWrap);
 }
-// ==================== TOP-LEFT MINI AMONG US EASTER EGG ====================
+
 function tapMiniAmogus() {
-if (amogusExploded) return;
-amogusClicks++;
-if (amogusClicks < 5) {
-playBruhSound();
-} else {
-amogusExploded = true;
-playTinyPoof();
-const wrap = document.getElementById("mini-amogus-wrap");
-if (wrap) {
-wrap.innerHTML = <span id="boom-emoji">💥</span>;
-setTimeout(() => {
-const boom = document.getElementById("boom-emoji");
-if (boom) {
-boom.style.opacity = "0";
-boom.style.transform = "scale(1.3)";
+  if (amogusExploded) return;
+  amogusClicks++;
+  if (amogusClicks < 5) {
+    playBruhSound();
+  } else {
+    amogusExploded = true;
+    playTinyPoof();
+    const wrap = document.getElementById("mini-amogus-wrap");
+    if (wrap) {
+      wrap.innerHTML = "";
+      const boom = document.createElement("span");
+      boom.id = "boom-emoji";
+      boom.innerText = "💥";
+      wrap.appendChild(boom);
+      setTimeout(function() { boom.style.opacity = "0"; boom.style.transform = "scale(1.3)"; }, 30);
+      setTimeout(function() {
+        wrap.innerHTML = "";
+        const graveImg = document.createElement("img");
+        graveImg.id = "mini-grave-img";
+        graveImg.src = CUSTOM_ART.grave;
+        wrap.appendChild(graveImg);
+      }, 430);
+    }
+  }
 }
-}, 30);
-// After 0.4s explosion fade-out, replace permanently with Grave
-setTimeout(() => {
-if (wrap) {
-wrap.innerHTML = <img id="mini-grave-img" src="${CUSTOM_ART.grave}" alt="RIP Bro">;
-}
-}, 430);
-}
-}
-}
-// ==================== PLAY PLACEHOLDER (LEVEL 1 NEXT!) ====================
+
 function startPlayPlaceholder() {
-screen.style.backgroundImage = "none";
-screen.innerHTML = `
-🚧 UNDER CONSTRUCTION 🚧
-Menu is 100% done!! Tell me what to build for Level 1 next!
-⬅ BACK TO MENU
-`;
+  screen.style.backgroundImage = "none";
+  screen.innerHTML = "";
+  const h1 = document.createElement("h1");
+  h1.innerText = "🚧 UNDER CONSTRUCTION 🚧";
+  const p = document.createElement("p");
+  p.style.cssText = "font-size:20px; font-weight:bold;";
+  p.innerText = "Menu is 100% done!! Tell me what to build for Level 1 next!";
+  const backBtn = document.createElement("button");
+  backBtn.className = "paint-btn";
+  backBtn.innerText = "⬅ BACK TO MENU";
+  backBtn.onclick = function() { showMenu(false); };
+  screen.appendChild(h1); screen.appendChild(p); screen.appendChild(backBtn);
 }
-// ==================== CREDITS SCREEN ====================
+
 function showCredits() {
-screen.style.backgroundImage = url('${CUSTOM_ART.creditsBg}');
-screen.innerHTML = `
-special thanks to Eshaal Awan for being awesome and cool
-
-special thanks to Hamna Tariq for being awesome and cool 🥳
-⬅ BACK TO MENU
-
-`;
+  screen.style.backgroundImage = "url('" + CUSTOM_ART.creditsBg + "')";
+  screen.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "credits-container";
+  const p = document.createElement("p");
+  p.className = "credits-text";
+  p.innerText = "special thanks to Eshaal Awan for being awesome and cool\nspecial thanks to Hamna Tariq for being awesome and cool 🥳";
+  const backBtn = document.createElement("button");
+  backBtn.className = "paint-btn";
+  backBtn.style.marginTop = "18px";
+  backBtn.innerText = "⬅ BACK TO MENU";
+  backBtn.onclick = function() { showMenu(false); };
+  box.appendChild(p); box.appendChild(backBtn); screen.appendChild(box);
 }
-// ==================== SETTINGS TROLL ====================
+
 function triggerSettingsTroll() {
-const win = document.getElementById("game-window");
-const toast = document.getElementById("troll-toast");
-win.classList.toggle("upside-down");
-toast.innerText = win.classList.contains("upside-down")
-? "⚠️ SETTINGS BROKE! SCREEN FLIPPED UPSIDE DOWN! ⚠️"
-: "✅ OK FINE I FIXED IT. STOP TOUCHING SETTINGS.";
-toast.style.display = "block";
-setTimeout(() => {
-toast.style.display = "none";
-}, 3000);
+  const win = document.getElementById("game-window");
+  const toast = document.getElementById("troll-toast");
+  win.classList.toggle("upside-down");
+  toast.innerText = win.classList.contains("upside-down")
+    ? "⚠️ SETTINGS BROKE! SCREEN FLIPPED UPSIDE DOWN! ⚠️"
+    : "✅ OK FINE I FIXED IT. STOP TOUCHING SETTINGS.";
+  toast.style.display = "block";
+  setTimeout(function() { toast.style.display = "none"; }, 3000);
 }
-// ==================== FAKE EXIT JUMPSCARE ====================
+
 function triggerFakeExit() {
-const overlay = document.getElementById("jumpscare-overlay");
-const pic = document.getElementById("jumpscare-pic");
-pic.src = CUSTOM_ART.jumpscare;
-overlay.style.display = "flex";
-playBruhSound();
-setTimeout(() => {
-overlay.style.display = "none";
-}, 1800);
+  const overlay = document.getElementById("jumpscare-overlay");
+  const pic = document.getElementById("jumpscare-pic");
+  pic.src = CUSTOM_ART.jumpscare;
+  overlay.style.display = "flex";
+  playBruhSound();
+  setTimeout(function() { overlay.style.display = "none"; }, 1800);
 }
+
 playIntro();
-
-
-
-<FollowUp>
-Test out your **spinning "Eshaal Awan presents..." intro, equal-size hover buttons, and 5-tap exploding Among Us -> Grave Easter egg** on your live site, and let me know if anything needs adjusting or if you're ready for **Level 1**!
-</FollowUp>
+</script>
+</body>
+</html>
