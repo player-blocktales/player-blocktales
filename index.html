@@ -46,12 +46,12 @@
     justify-content: space-between;
     align-items: center;
     border-bottom: 4px solid #000;
-    z-index: 10;
+    z-index: 20;
   }
   #screen {
     flex: 1;
     position: relative;
-    padding: 16px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -62,34 +62,131 @@
     background-position: center;
     background-repeat: no-repeat;
   }
+
+  /* ==================== INTRO ANIMATION ==================== */
+  #intro-screen {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+    transition: opacity 0.7s ease;
+  }
+  #intro-pic {
+    width: 95%;
+    height: 90%;
+    object-fit: contain;
+    animation: spinIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+               floatBob 1.2s ease-in-out 0.85s infinite;
+  }
+  @keyframes spinIn {
+    0% {
+      transform: scale(0.05) rotate(-720deg);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+  }
+  @keyframes floatBob {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+
+  /* ==================== MENU FADE IN ==================== */
+  .menu-fade-in {
+    animation: fadeInMenu 0.8s ease forwards;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  @keyframes fadeInMenu {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Bigger Logo at Top Center */
   #logo-img {
     display: block;
-    margin: 4px auto 16px auto;
-    max-width: 85%;
-    max-height: 175px;
+    margin: 0 auto 10px auto;
+    width: 92%;
+    max-height: 205px;
     object-fit: contain;
   }
+
+  /* All 4 Buttons Equal Size */
   #menu-buttons-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 230px);
     gap: 14px 28px;
     align-items: center;
-    justify-items: center;
-    margin-top: 6px;
+    justify-content: center;
+    margin-top: 4px;
   }
-  .img-btn {
-    max-width: 220px;
-    max-height: 90px;
+  .btn-slot {
+    width: 230px;
+    height: 95px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     cursor: pointer;
     transition: transform 0.08s;
+  }
+  .btn-slot:hover {
+    transform: scale(1.07) rotate(-2deg);
+  }
+  .btn-slot:active {
+    transform: scale(0.95);
+  }
+  .img-btn {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  /* ==================== TOP-LEFT MINI AMONG US & GRAVE ==================== */
+  #mini-amogus-wrap {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 25;
+  }
+  #mini-amogus-img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    cursor: pointer;
+    transition: transform 0.08s;
+  }
+  #mini-amogus-img:active {
+    transform: scale(0.85) rotate(12deg);
+  }
+  #mini-grave-img {
+    width: 56px;
+    height: 56px;
     object-fit: contain;
   }
-  .img-btn:hover {
-    transform: scale(1.08) rotate(-2deg);
+  #boom-emoji {
+    font-size: 48px;
+    line-height: 1;
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
-  .img-btn:active {
-    transform: scale(0.94);
-  }
+
   h1 {
     font-size: 32px;
     margin: 12px 0;
@@ -144,6 +241,7 @@
     z-index: 50;
     white-space: nowrap;
   }
+  /* Jumpscare Overlay - NO SHAKING */
   #jumpscare-overlay {
     position: absolute;
     inset: 0;
@@ -152,19 +250,11 @@
     display: none;
     justify-content: center;
     align-items: center;
-    animation: shake 0.09s infinite;
   }
-  #jumpscare-overlay img {
+  #jumpscare-pic {
     width: 100%;
     height: 100%;
     object-fit: contain;
-  }
-  @keyframes shake {
-    0% { transform: translate(7px, 5px) rotate(2deg); }
-    25% { transform: translate(-7px, -5px) rotate(-2deg); }
-    50% { transform: translate(6px, -6px) rotate(1deg); }
-    75% { transform: translate(-6px, 6px) rotate(-1deg); }
-    100% { transform: translate(7px, 5px) rotate(2deg); }
   }
 </style>
 </head>
@@ -189,17 +279,30 @@
 // 🎨 ALL YOUR MS PAINT DRAWINGS
 // =========================================================
 const CUSTOM_ART = {
+  intro: "Untitled11_20261215153805.png",
   logo: "Untitled8_20261214233043.png",
+
   playBtn: "Untitled8_20261214231641.png",
+  playHover: "Untitled10_20261215150623.png",
+
   creditsBtn: "Untitled8_20261214231546.png",
+  creditsHover: "Untitled10_20261215151632.png",
+
   settingsBtn: "Untitled8_20261214231611.png",
+  settingsHover: "Untitled10_20261215151203.png",
+
   exitBtn: "Untitled8_20261214231632.png",
+  exitHover: "Untitled10_20261215151027.png",
+
   creditsBg: "Untitled9_20261215143104.png",
-  jumpscare: "Untitled9_20261215143149.png"
+  jumpscare: "Untitled9_20261215143149.png",
+
+  miniAmogus: "amoungus.jpeg",
+  grave: "Untitled12_20261215155313.png"
 };
 
 // =========================================================
-// 🔊 DDLC-STYLE POP SOUND & JUMPSCARE BUZZ
+// 🔊 SOUNDS (DDLC POP, BRUH, QUIET TINY POOF EXPLOSION)
 // =========================================================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -218,95 +321,181 @@ function playDdlcClick() {
   osc.stop(audioCtx.currentTime + 0.09);
 }
 
-function playScareSound() {
+function playBruhSound() {
   if (audioCtx.state === "suspended") audioCtx.resume();
+  const now = audioCtx.currentTime;
   const osc = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
+
   osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(140, audioCtx.currentTime);
-  osc.frequency.linearRampToValueAtTime(680, audioCtx.currentTime + 0.25);
-  osc.frequency.linearRampToValueAtTime(95, audioCtx.currentTime + 0.85);
-  gain.gain.setValueAtTime(0.45, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.9);
-  osc.connect(gain);
+  osc.frequency.setValueAtTime(118, now);
+  osc.frequency.linearRampToValueAtTime(105, now + 0.25);
+  osc.frequency.exponentialRampToValueAtTime(72, now + 0.75);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(420, now);
+  filter.frequency.linearRampToValueAtTime(260, now + 0.75);
+
+  gain.gain.setValueAtTime(0.01, now);
+  gain.gain.linearRampToValueAtTime(0.55, now + 0.06);
+  gain.gain.setValueAtTime(0.5, now + 0.45);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+  osc.connect(filter);
+  filter.connect(gain);
   gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.9);
+
+  osc.start(now);
+  osc.stop(now + 0.8);
 }
 
+// Quiet, tiny poof explosion sound
+function playTinyPoof() {
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const bufferSize = audioCtx.sampleRate * 0.25;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(380, now);
+  filter.frequency.exponentialRampToValueAtTime(80, now + 0.25);
+
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.14, now); // Quiet volume!
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  noise.start(now);
+}
+
+// Play DDLC click ONLY on standard buttons (not Exit or mini Among Us)
 document.addEventListener("click", (e) => {
-  if (e.target.closest("button") || e.target.classList.contains("img-btn")) {
+  if (e.target.closest("#slot-exit") || e.target.closest("#mini-amogus-wrap")) return;
+  if (e.target.closest("button") || e.target.closest(".btn-slot")) {
     playDdlcClick();
   }
 });
 
 const screen = document.getElementById("screen");
 
-// ==================== MAIN MENU ====================
-function showMenu() {
-  screen.style.backgroundImage = "none";
-  screen.innerHTML = `
-    <img id="logo-img" src="${CUSTOM_ART.logo}" alt="The Impossible Game">
-    <div id="menu-buttons-grid">
-      <img src="${CUSTOM_ART.playBtn}" class="img-btn" alt="PLAY" onclick="startPlayPlaceholder()">
-      <img src="${CUSTOM_ART.creditsBtn}" class="img-btn" alt="CREDITS" onclick="showCredits()">
-      <img src="${CUSTOM_ART.settingsBtn}" class="img-btn" alt="SETTINGS" onclick="triggerSettingsTroll()">
-      <img src="${CUSTOM_ART.exitBtn}" class="img-btn" alt="EXIT" onclick="triggerFakeExit()">
-    </div>
-  `;
+Use code with caution.
+// Top-left Among Us persistent state (never comes back once exploded!)
+let amogusClicks = 0;
+let amogusExploded = false;
+// ==================== INTRO SEQUENCE ====================
+function playIntro() {
+screen.style.backgroundImage = "none";
+screen.innerHTML = <div id="intro-screen"> <img id="intro-pic" src="${CUSTOM_ART.intro}" alt="Eshaal Awan presents..."> </div>;
+// Spin in (0.85s) + Float (1.6s) -> Fade out at 2.45s -> Menu fades in at 3.15s
+setTimeout(() => {
+const intro = document.getElementById("intro-screen");
+if (intro) intro.style.opacity = "0";
+}, 2450);
+setTimeout(() => {
+showMenu(true);
+}, 3150);
 }
+// ==================== MAIN MENU ====================
+function showMenu(withFade = false) {
+screen.style.backgroundImage = "none";
+const cornerHtml = amogusExploded
+? <img id="mini-grave-img" src="${CUSTOM_ART.grave}" alt="RIP Bro">
+: <img id="mini-amogus-img" src="${CUSTOM_ART.miniAmogus}" alt="Sus" onclick="tapMiniAmogus()">;
+screen.innerHTML = `
 
+${cornerHtml}
+`;
+}
+function swapImg(imgId, newSrc) {
+const el = document.getElementById(imgId);
+if (el) el.src = newSrc;
+}
+// ==================== TOP-LEFT MINI AMONG US EASTER EGG ====================
+function tapMiniAmogus() {
+if (amogusExploded) return;
+amogusClicks++;
+if (amogusClicks < 5) {
+playBruhSound();
+} else {
+amogusExploded = true;
+playTinyPoof();
+const wrap = document.getElementById("mini-amogus-wrap");
+if (wrap) {
+wrap.innerHTML = <span id="boom-emoji">💥</span>;
+setTimeout(() => {
+const boom = document.getElementById("boom-emoji");
+if (boom) {
+boom.style.opacity = "0";
+boom.style.transform = "scale(1.3)";
+}
+}, 30);
+// After 0.4s explosion fade-out, replace permanently with Grave
+setTimeout(() => {
+if (wrap) {
+wrap.innerHTML = <img id="mini-grave-img" src="${CUSTOM_ART.grave}" alt="RIP Bro">;
+}
+}, 430);
+}
+}
+}
 // ==================== PLAY PLACEHOLDER (LEVEL 1 NEXT!) ====================
 function startPlayPlaceholder() {
-  screen.style.backgroundImage = "none";
-  screen.innerHTML = `
-    <h1>🚧 UNDER CONSTRUCTION 🚧</h1>
-    <p style="font-size:20px; font-weight:bold;">Menu is 100% done!! Tell me what to build for Level 1 next!</p>
-    <button class="paint-btn" onclick="showMenu()">⬅ BACK TO MENU</button>
-  `;
+screen.style.backgroundImage = "none";
+screen.innerHTML = `
+🚧 UNDER CONSTRUCTION 🚧
+Menu is 100% done!! Tell me what to build for Level 1 next!
+⬅ BACK TO MENU
+`;
 }
-
 // ==================== CREDITS SCREEN ====================
 function showCredits() {
-  screen.style.backgroundImage = `url('${CUSTOM_ART.creditsBg}')`;
-  screen.innerHTML = `
-    <div class="credits-container">
-      <p class="credits-text">
-        special thanks to <span style="color:#ff0066;">Eshaal Awan</span> for being awesome and cool<br>
-        special thanks to <span style="color:#0066ff;">Hamna Tariq</span> for being awesome and cool 🥳
-      </p>
-      <button class="paint-btn" style="margin-top:18px;" onclick="showMenu()">⬅ BACK TO MENU</button>
-    </div>
-  `;
-}
+screen.style.backgroundImage = url('${CUSTOM_ART.creditsBg}');
+screen.innerHTML = `
+special thanks to Eshaal Awan for being awesome and cool
 
+special thanks to Hamna Tariq for being awesome and cool 🥳
+⬅ BACK TO MENU
+
+`;
+}
 // ==================== SETTINGS TROLL ====================
 function triggerSettingsTroll() {
-  const win = document.getElementById("game-window");
-  const toast = document.getElementById("troll-toast");
-  win.classList.toggle("upside-down");
-  toast.innerText = win.classList.contains("upside-down")
-    ? "⚠️ SETTINGS BROKE! SCREEN FLIPPED UPSIDE DOWN! ⚠️"
-    : "✅ OK FINE I FIXED IT. STOP TOUCHING SETTINGS.";
-  toast.style.display = "block";
-  setTimeout(() => {
-    toast.style.display = "none";
-  }, 3000);
+const win = document.getElementById("game-window");
+const toast = document.getElementById("troll-toast");
+win.classList.toggle("upside-down");
+toast.innerText = win.classList.contains("upside-down")
+? "⚠️ SETTINGS BROKE! SCREEN FLIPPED UPSIDE DOWN! ⚠️"
+: "✅ OK FINE I FIXED IT. STOP TOUCHING SETTINGS.";
+toast.style.display = "block";
+setTimeout(() => {
+toast.style.display = "none";
+}, 3000);
 }
-
 // ==================== FAKE EXIT JUMPSCARE ====================
 function triggerFakeExit() {
-  const overlay = document.getElementById("jumpscare-overlay");
-  const pic = document.getElementById("jumpscare-pic");
-  pic.src = CUSTOM_ART.jumpscare;
-  overlay.style.display = "flex";
-  playScareSound();
-  setTimeout(() => {
-    overlay.style.display = "none";
-  }, 1600);
+const overlay = document.getElementById("jumpscare-overlay");
+const pic = document.getElementById("jumpscare-pic");
+pic.src = CUSTOM_ART.jumpscare;
+overlay.style.display = "flex";
+playBruhSound();
+setTimeout(() => {
+overlay.style.display = "none";
+}, 1800);
 }
+playIntro();
 
-showMenu();
-</script>
-</body>
-</html>
+
+
+<FollowUp>
+Test out your **spinning "Eshaal Awan presents..." intro, equal-size hover buttons, and 5-tap exploding Among Us -> Grave Easter egg** on your live site, and let me know if anything needs adjusting or if you're ready for **Level 1**!
+</FollowUp>
