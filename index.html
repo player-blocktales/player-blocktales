@@ -11,31 +11,28 @@
   .upside-down { transform: rotate(180deg); }
   #title-bar { background: #000080; color: #ffffff; padding: 6px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #000; z-index: 20; }
   #screen { flex: 1; position: relative; padding: 14px 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; overflow: hidden; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; }
-  /* Start Gate so browser plays drumroll audio 100% of the time */
   #start-gate { position: absolute; inset: 0; background: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 40; }
-  /* Full-screen non-spinning intro background + spinning name */
   #intro-screen { position: absolute; inset: 0; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; display: flex; justify-content: center; align-items: center; z-index: 30; transition: opacity 0.7s ease; }
   #intro-pic { width: 95%; height: 90%; object-fit: contain; animation: spinIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatBob 1.2s ease-in-out 0.85s infinite; }
   @keyframes spinIn { 0% { transform: scale(0.05) rotate(-720deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
   @keyframes floatBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-14px); } }
   .menu-fade-in { animation: fadeInMenu 0.8s ease forwards; }
   @keyframes fadeInMenu { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
-  #logo-img { display: block; margin: 0 auto 8px auto; width: 92%; max-height: 205px; object-fit: contain; }
-  #menu-buttons-grid { display: grid; grid-template-columns: repeat(2, 240px); gap: 14px 28px; align-items: center; justify-content: center; margin-top: 4px; }
-  .btn-slot { width: 240px; height: 100px; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: visible; }
+  #logo-img { display: block; margin: 12px auto 18px auto; width: 92%; max-height: 205px; object-fit: contain; pointer-events: none; }
+  #menu-buttons-grid { display: grid; grid-template-columns: repeat(2, 260px); gap: 18px 34px; align-items: center; justify-content: center; margin-top: 8px; }
+  .btn-slot { width: 260px; height: 105px; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: visible; }
   .img-btn { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform 0.08s; }
-  #mini-amogus-wrap { position: absolute; top: 8px; left: 8px; width: 95px; height: 95px; display: flex; justify-content: center; align-items: center; z-index: 25; }
-  #mini-amogus-img { width: 58px; height: 58px; object-fit: contain; cursor: pointer; transition: transform 0.08s; }
+  #mini-amogus-wrap { position: absolute; top: 14px; left: 14px; width: 105px; height: 105px; display: flex; justify-content: center; align-items: center; z-index: 25; }
+  #mini-amogus-img { width: 64px; height: 64px; object-fit: contain; cursor: pointer; transition: transform 0.08s; }
   #mini-amogus-img:active { transform: scale(0.85) rotate(12deg); }
-  #mini-grave-img { width: 92px; height: 92px; object-fit: contain; }
-  #boom-emoji { font-size: 56px; line-height: 1; transition: opacity 0.4s ease, transform 0.4s ease; }
+  #mini-grave-img { width: 100px; height: 100px; object-fit: contain; }
+  #boom-emoji { font-size: 62px; line-height: 1; transition: opacity 0.4s ease, transform 0.4s ease; }
   h1 { font-size: 32px; margin: 12px 0; color: #ff0000; text-shadow: 3px 3px 0px #000; transform: rotate(-2deg); }
   .paint-btn { background: #00ff00; border: 4px solid #000; padding: 12px 24px; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 4px 4px 0px #000; margin: 10px; }
   .paint-btn:hover { transform: scale(1.06) rotate(-1deg); }
   .credits-container { margin-top: 75px; padding: 10px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
   .credits-text { font-size: 23px; font-weight: bold; color: #111111; margin: 12px 0; line-height: 1.5; text-shadow: 2px 2px 0px #ffffff, 4px 4px 6px rgba(0, 0, 0, 0.55); }
   #troll-toast { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: #ff0000; color: #ffff00; border: 4px solid #000; padding: 8px 16px; font-weight: bold; font-size: 16px; box-shadow: 4px 4px 0px #000; display: none; z-index: 50; white-space: nowrap; }
-  /* Unskippable Jumpscare Overlay */
   #jumpscare-overlay { position: absolute; inset: 0; background: #ffffff; z-index: 9999; display: none; justify-content: center; align-items: center; cursor: not-allowed; }
   #jumpscare-pic { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 </style>
@@ -70,11 +67,16 @@ const CUSTOM_ART = {
 };
 
 const ART_ZOOM = {
-  playBtn: 1.85, playHover: 1.85,
-  creditsBtn: 1.15, creditsHover: 1.85,
-  settingsBtn: 1.15, settingsHover: 1.85,
-  exitBtn: 1.15, exitHover: 1.85,
-  grave: 1.45
+  logo: 1.45,
+  playBtn: 3.1,
+  playHover: 3.1,
+  creditsBtn: 1.05,
+  creditsHover: 1.85,
+  settingsBtn: 1.05,
+  settingsHover: 1.85,
+  exitBtn: 1.05,
+  exitHover: 1.85,
+  grave: 1.6
 };
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -216,6 +218,7 @@ function showMenu(withFade) {
   const logoImg = document.createElement("img");
   logoImg.id = "logo-img";
   logoImg.src = CUSTOM_ART.logo;
+  logoImg.style.transform = "scale(" + ART_ZOOM.logo + ")";
   menuWrap.appendChild(logoImg);
 
   const grid = document.createElement("div");
@@ -292,8 +295,8 @@ function triggerSettingsTroll() {
   const toast = document.getElementById("troll-toast");
   win.classList.toggle("upside-down");
   toast.innerText = win.classList.contains("upside-down")
-    ? "the settings was a troll LOL YOU NOOB"
-    : "UGH OK FINE I FIXED IT YOU CAN STOP TOUCHING SETTINGS NOW U NOOB";
+    ? "that settings was a troll LOL U DUM NOOB"
+    : "OK FINE I FIXED IT NOW STOP TOUCHING SETTINGS U DUMMY NOOB;
   toast.style.display = "block";
   setTimeout(function() { toast.style.display = "none"; }, 3000);
 }
