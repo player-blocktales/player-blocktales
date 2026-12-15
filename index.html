@@ -11,31 +11,33 @@
   .upside-down { transform: rotate(180deg); }
   #title-bar { background: #000080; color: #ffffff; padding: 6px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #000; z-index: 20; }
   #screen { flex: 1; position: relative; padding: 14px 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; overflow: hidden; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; }
-  #intro-screen { position: absolute; inset: 0; background: #ffffff; display: flex; justify-content: center; align-items: center; z-index: 30; transition: opacity 0.7s ease; }
+  /* Start Gate so browser plays drumroll audio 100% of the time */
+  #start-gate { position: absolute; inset: 0; background: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 40; }
+  /* Full-screen non-spinning intro background + spinning name */
+  #intro-screen { position: absolute; inset: 0; background-size: 100% 100%; background-position: center; background-repeat: no-repeat; display: flex; justify-content: center; align-items: center; z-index: 30; transition: opacity 0.7s ease; }
   #intro-pic { width: 95%; height: 90%; object-fit: contain; animation: spinIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, floatBob 1.2s ease-in-out 0.85s infinite; }
   @keyframes spinIn { 0% { transform: scale(0.05) rotate(-720deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
   @keyframes floatBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-14px); } }
   .menu-fade-in { animation: fadeInMenu 0.8s ease forwards; }
   @keyframes fadeInMenu { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
-  #logo-img { display: block; margin: 0 auto 10px auto; width: 92%; max-height: 205px; object-fit: contain; }
-  #menu-buttons-grid { display: grid; grid-template-columns: repeat(2, 230px); gap: 14px 28px; align-items: center; justify-content: center; margin-top: 4px; }
-  .btn-slot { width: 230px; height: 95px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.08s; }
-  .btn-slot:hover { transform: scale(1.07) rotate(-2deg); }
-  .btn-slot:active { transform: scale(0.95); }
-  .img-btn { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-  #mini-amogus-wrap { position: absolute; top: 10px; left: 10px; width: 58px; height: 58px; display: flex; justify-content: center; align-items: center; z-index: 25; }
-  #mini-amogus-img { width: 54px; height: 54px; object-fit: contain; cursor: pointer; transition: transform 0.08s; }
+  #logo-img { display: block; margin: 0 auto 8px auto; width: 92%; max-height: 205px; object-fit: contain; }
+  #menu-buttons-grid { display: grid; grid-template-columns: repeat(2, 240px); gap: 14px 28px; align-items: center; justify-content: center; margin-top: 4px; }
+  .btn-slot { width: 240px; height: 100px; display: flex; justify-content: center; align-items: center; cursor: pointer; overflow: visible; }
+  .img-btn { width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform 0.08s; }
+  #mini-amogus-wrap { position: absolute; top: 8px; left: 8px; width: 95px; height: 95px; display: flex; justify-content: center; align-items: center; z-index: 25; }
+  #mini-amogus-img { width: 58px; height: 58px; object-fit: contain; cursor: pointer; transition: transform 0.08s; }
   #mini-amogus-img:active { transform: scale(0.85) rotate(12deg); }
-  #mini-grave-img { width: 56px; height: 56px; object-fit: contain; }
-  #boom-emoji { font-size: 48px; line-height: 1; transition: opacity 0.4s ease, transform 0.4s ease; }
+  #mini-grave-img { width: 92px; height: 92px; object-fit: contain; }
+  #boom-emoji { font-size: 56px; line-height: 1; transition: opacity 0.4s ease, transform 0.4s ease; }
   h1 { font-size: 32px; margin: 12px 0; color: #ff0000; text-shadow: 3px 3px 0px #000; transform: rotate(-2deg); }
-  .paint-btn { background: #00ff00; border: 4px solid #000; padding: 10px 22px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 4px 4px 0px #000; margin: 10px; }
+  .paint-btn { background: #00ff00; border: 4px solid #000; padding: 12px 24px; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 4px 4px 0px #000; margin: 10px; }
   .paint-btn:hover { transform: scale(1.06) rotate(-1deg); }
   .credits-container { margin-top: 75px; padding: 10px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
   .credits-text { font-size: 23px; font-weight: bold; color: #111111; margin: 12px 0; line-height: 1.5; text-shadow: 2px 2px 0px #ffffff, 4px 4px 6px rgba(0, 0, 0, 0.55); }
   #troll-toast { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: #ff0000; color: #ffff00; border: 4px solid #000; padding: 8px 16px; font-weight: bold; font-size: 16px; box-shadow: 4px 4px 0px #000; display: none; z-index: 50; white-space: nowrap; }
-  #jumpscare-overlay { position: absolute; inset: 0; background: #ffffff; z-index: 999; display: none; justify-content: center; align-items: center; }
-  #jumpscare-pic { width: 100%; height: 100%; object-fit: contain; }
+  /* Unskippable Jumpscare Overlay */
+  #jumpscare-overlay { position: absolute; inset: 0; background: #ffffff; z-index: 9999; display: none; justify-content: center; align-items: center; cursor: not-allowed; }
+  #jumpscare-pic { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -47,7 +49,8 @@
 </div>
 <script>
 const CUSTOM_ART = {
-  intro: "Untitled11_20261215153805.png",
+  introBg: "Untitled11_20261215221208.png",
+  introName: "Untitled11_20261215221420.png",
   logo: "Untitled8_20261214233043.png",
   playBtn: "Untitled8_20261214231641.png",
   playHover: "Untitled10_20261215150623.png",
@@ -60,10 +63,22 @@ const CUSTOM_ART = {
   creditsBg: "Untitled9_20261215143104.png",
   jumpscare: "Untitled9_20261215143149.png",
   miniAmogus: "amoungus.jpeg",
-  grave: "Untitled12_20261215155313.png"
+  grave: "Untitled12_20261215155313.png",
+  drumRollSound: "drum-roll-gaming-sound-effect-hd_gk1l2Vg.mp3",
+  shortBruhSound: "movie_1.mp3",
+  babaBooeySound: "and-his-name-is-baba-booey.mp3"
+};
+
+const ART_ZOOM = {
+  playBtn: 1.85, playHover: 1.85,
+  creditsBtn: 1.15, creditsHover: 1.85,
+  settingsBtn: 1.15, settingsHover: 1.85,
+  exitBtn: 1.15, exitHover: 1.85,
+  grave: 1.45
 };
 
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let jumpscareLocked = false;
 
 function playDdlcClick() {
   if (audioCtx.state === "suspended") audioCtx.resume();
@@ -78,25 +93,10 @@ function playDdlcClick() {
   osc.start(); osc.stop(audioCtx.currentTime + 0.09);
 }
 
-function playBruhSound() {
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const filter = audioCtx.createBiquadFilter();
-  const gain = audioCtx.createGain();
-  osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(118, now);
-  osc.frequency.linearRampToValueAtTime(105, now + 0.25);
-  osc.frequency.exponentialRampToValueAtTime(72, now + 0.75);
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(420, now);
-  filter.frequency.linearRampToValueAtTime(260, now + 0.75);
-  gain.gain.setValueAtTime(0.01, now);
-  gain.gain.linearRampToValueAtTime(0.55, now + 0.06);
-  gain.gain.setValueAtTime(0.5, now + 0.45);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-  osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(now); osc.stop(now + 0.8);
+function playShortBruh() {
+  const audio = new Audio(CUSTOM_ART.shortBruhSound);
+  audio.volume = 1.0;
+  audio.play();
 }
 
 function playTinyPoof() {
@@ -120,37 +120,71 @@ function playTinyPoof() {
 }
 
 document.addEventListener("click", function(e) {
-  if (e.target.closest("#slot-exit") || e.target.closest("#mini-amogus-wrap")) return;
+  if (jumpscareLocked) { e.stopPropagation(); e.preventDefault(); return; }
+  if (e.target.closest("#slot-exit") || e.target.closest("#mini-amogus-wrap") || e.target.closest("#start-gate")) return;
   if (e.target.closest("button") || e.target.closest(".btn-slot")) playDdlcClick();
-});
+}, true);
 
 const screen = document.getElementById("screen");
 let amogusClicks = 0;
 let amogusExploded = false;
+function showStartGate() {
+  screen.style.backgroundImage = "none";
+  screen.innerHTML = "";
+  const gate = document.createElement("div");
+  gate.id = "start-gate";
+  const btn = document.createElement("button");
+  btn.className = "paint-btn";
+  btn.style.fontSize = "26px";
+  btn.innerText = "▶ CLICK TO LAUNCH GAME";
+  btn.onclick = function() {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    playIntro();
+  };
+  gate.appendChild(btn);
+  screen.appendChild(gate);
+}
 
 function playIntro() {
   screen.style.backgroundImage = "none";
   screen.innerHTML = "";
   const introDiv = document.createElement("div");
   introDiv.id = "intro-screen";
+  introDiv.style.backgroundImage = "url('" + CUSTOM_ART.introBg + "')";
   const introImg = document.createElement("img");
   introImg.id = "intro-pic";
-  introImg.src = CUSTOM_ART.intro;
+  introImg.src = CUSTOM_ART.introName;
   introDiv.appendChild(introImg);
   screen.appendChild(introDiv);
-  setTimeout(function() { introDiv.style.opacity = "0"; }, 2450);
-  setTimeout(function() { showMenu(true); }, 3150);
+
+  const drumAudio = new Audio(CUSTOM_ART.drumRollSound);
+  drumAudio.volume = 1.0;
+  function finishIntro() {
+    introDiv.style.opacity = "0";
+    setTimeout(function() { showMenu(true); }, 700);
+  }
+  drumAudio.onended = finishIntro;
+  drumAudio.onerror = function() { setTimeout(finishIntro, 2600); };
+  drumAudio.play().catch(function() { setTimeout(finishIntro, 2600); });
 }
 
-function makeButtonSlot(id, normalSrc, hoverSrc, clickHandler) {
+function makeButtonSlot(id, normalKey, hoverKey, clickHandler) {
   const slot = document.createElement("div");
   slot.className = "btn-slot";
   slot.id = id;
   const img = document.createElement("img");
-  img.src = normalSrc;
+  img.src = CUSTOM_ART[normalKey];
   img.className = "img-btn";
-  slot.onmouseenter = function() { img.src = hoverSrc; };
-  slot.onmouseleave = function() { img.src = normalSrc; };
+  img.style.transform = "scale(" + ART_ZOOM[normalKey] + ")";
+  slot.onmouseenter = function() {
+    if (jumpscareLocked) return;
+    img.src = CUSTOM_ART[hoverKey];
+    img.style.transform = "scale(" + (ART_ZOOM[hoverKey] * 1.06) + ") rotate(-2deg)";
+  };
+  slot.onmouseleave = function() {
+    img.src = CUSTOM_ART[normalKey];
+    img.style.transform = "scale(" + ART_ZOOM[normalKey] + ")";
+  };
   slot.onclick = clickHandler;
   slot.appendChild(img);
   return slot;
@@ -165,6 +199,7 @@ function showMenu(withFade) {
     const graveImg = document.createElement("img");
     graveImg.id = "mini-grave-img";
     graveImg.src = CUSTOM_ART.grave;
+    graveImg.style.transform = "scale(" + ART_ZOOM.grave + ")";
     cornerWrap.appendChild(graveImg);
   } else {
     const amogusImg = document.createElement("img");
@@ -185,19 +220,19 @@ function showMenu(withFade) {
 
   const grid = document.createElement("div");
   grid.id = "menu-buttons-grid";
-  grid.appendChild(makeButtonSlot("slot-play", CUSTOM_ART.playBtn, CUSTOM_ART.playHover, startPlayPlaceholder));
-  grid.appendChild(makeButtonSlot("slot-credits", CUSTOM_ART.creditsBtn, CUSTOM_ART.creditsHover, showCredits));
-  grid.appendChild(makeButtonSlot("slot-settings", CUSTOM_ART.settingsBtn, CUSTOM_ART.settingsHover, triggerSettingsTroll));
-  grid.appendChild(makeButtonSlot("slot-exit", CUSTOM_ART.exitBtn, CUSTOM_ART.exitHover, triggerFakeExit));
+  grid.appendChild(makeButtonSlot("slot-play", "playBtn", "playHover", startPlayPlaceholder));
+  grid.appendChild(makeButtonSlot("slot-credits", "creditsBtn", "creditsHover", showCredits));
+  grid.appendChild(makeButtonSlot("slot-settings", "settingsBtn", "settingsHover", triggerSettingsTroll));
+  grid.appendChild(makeButtonSlot("slot-exit", "exitBtn", "exitHover", triggerFakeExit));
   menuWrap.appendChild(grid);
   screen.appendChild(menuWrap);
 }
 
 function tapMiniAmogus() {
-  if (amogusExploded) return;
+  if (amogusExploded || jumpscareLocked) return;
   amogusClicks++;
   if (amogusClicks < 5) {
-    playBruhSound();
+    playShortBruh();
   } else {
     amogusExploded = true;
     playTinyPoof();
@@ -214,6 +249,7 @@ function tapMiniAmogus() {
         const graveImg = document.createElement("img");
         graveImg.id = "mini-grave-img";
         graveImg.src = CUSTOM_ART.grave;
+        graveImg.style.transform = "scale(" + ART_ZOOM.grave + ")";
         wrap.appendChild(graveImg);
       }, 430);
     }
@@ -256,22 +292,31 @@ function triggerSettingsTroll() {
   const toast = document.getElementById("troll-toast");
   win.classList.toggle("upside-down");
   toast.innerText = win.classList.contains("upside-down")
-    ? "⚠️ SETTINGS BROKE! SCREEN FLIPPED UPSIDE DOWN! ⚠️"
-    : "✅ OK FINE I FIXED IT. STOP TOUCHING SETTINGS.";
+    ? "the settings was a troll LOL YOU NOOB"
+    : "UGH OK FINE I FIXED IT YOU CAN STOP TOUCHING SETTINGS NOW U NOOB";
   toast.style.display = "block";
   setTimeout(function() { toast.style.display = "none"; }, 3000);
 }
 
 function triggerFakeExit() {
+  if (jumpscareLocked) return;
+  jumpscareLocked = true;
   const overlay = document.getElementById("jumpscare-overlay");
   const pic = document.getElementById("jumpscare-pic");
   pic.src = CUSTOM_ART.jumpscare;
   overlay.style.display = "flex";
-  playBruhSound();
-  setTimeout(function() { overlay.style.display = "none"; }, 1800);
+  const babaAudio = new Audio(CUSTOM_ART.babaBooeySound);
+  babaAudio.volume = 1.0;
+  function endJumpscare() {
+    overlay.style.display = "none";
+    jumpscareLocked = false;
+  }
+  babaAudio.onended = endJumpscare;
+  babaAudio.onerror = function() { setTimeout(endJumpscare, 2500); };
+  babaAudio.play().catch(function() { setTimeout(endJumpscare, 2500); });
 }
 
-playIntro();
+showStartGate();
 </script>
 </body>
 </html>
