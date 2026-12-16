@@ -47,7 +47,6 @@ h1{font-size:30px;margin:12px 0;color:#cc0000}
 </div>
 <div id="giant-amogus-overlay"><img id="giant-amogus-pic" src="" alt="GIANT SUS"></div>
 <div id="troll-toast"></div>
-
 <script>
 const ART={
   windowFrame:"Untitled15_20261216154825.png",
@@ -75,7 +74,7 @@ const ART={
   ddlcClick:"ddlc-select-sfx (1).mp3"
 };
 const ctx=new(window.AudioContext||window.webkitAudioContext)();
-let locked=false,clicks=0,exploded=false,settingsTrollActive=false,babaLoopAudio=null,toastTimer=null;
+let locked=false,clicks=0,exploded=false,settingsTrollActive=false,babaLoopAudio=null,toastTimer=null,launching=false;
 const scr=document.getElementById("screen");
 
 const preloadedClick=new Audio(encodeURIComponent(ART.ddlcClick));
@@ -90,24 +89,32 @@ function fallbackPop(){
 }
 
 function popSound(){
-  preloadedClick.currentTime=0;
-  preloadedClick.play().catch(fallbackPop);
+  const sfx=preloadedClick.cloneNode();
+  sfx.volume=1.0;
+  sfx.play().catch(fallbackPop);
 }
 
 document.addEventListener("click",function(e){
   if(locked){e.stopPropagation();e.preventDefault();return}
-  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#slot-settings"))return;
-  if(e.target.closest("button")||e.target.closest(".btn-slot")||e.target.closest("#launch-slot"))popSound();
+  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#slot-settings")||e.target.closest("#launch-slot"))return;
+  if(e.target.closest("button")||e.target.closest(".btn-slot"))popSound();
 },true);
 
 function showStart(){
+  launching=false;
   scr.style.backgroundImage="none";scr.innerHTML="";
   const g=document.createElement("div");g.id="start-gate";
   const slot=document.createElement("div");slot.id="launch-slot";
   const img=document.createElement("img");img.id="launch-img";img.src=ART.launchBtn;
   slot.onmouseenter=function(){img.src=ART.launchHover};
   slot.onmouseleave=function(){img.src=ART.launchBtn};
-  slot.onclick=function(){if(ctx.state==="suspended")ctx.resume();preloadedClick.load();playIntro()};
+  slot.onclick=function(){
+    if(launching)return;
+    launching=true;
+    if(ctx.state==="suspended")ctx.resume();
+    popSound();
+    setTimeout(playIntro,180);
+  };
   slot.appendChild(img);g.appendChild(slot);scr.appendChild(g);
 }
 
@@ -119,7 +126,6 @@ function playIntro(){
   function end(){d.style.opacity="0";setTimeout(function(){showMenu(true)},700)}
   a.onended=end;a.onerror=function(){setTimeout(end,2600)};a.play().catch(function(){setTimeout(end,2600)});
 }
-
 function makeBtn(id,k1,k2,fn){
   const s=document.createElement("div");s.className="btn-slot";s.id=id;
   const i=document.createElement("img");i.src=ART[k1];i.className="img-btn";
@@ -241,4 +247,3 @@ showStart();
 </script>
 </body>
 </html>
-
