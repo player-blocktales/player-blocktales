@@ -25,7 +25,6 @@ body{margin:0;background:#f0f0f0;display:flex;justify-content:center;align-items
 #mini-amogus-wrap{position:absolute;top:12px;left:12px;width:115px;height:115px;display:flex;justify-content:center;align-items:center;z-index:25}
 #mini-amogus-img{width:64px;height:64px;object-fit:contain;cursor:pointer;transition:opacity .4s ease,transform .08s}
 #mini-amogus-img:active{transform:scale(.85) rotate(12deg)}
-#boom-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:26;pointer-events:none;mix-blend-mode:screen}
 #mini-grave-img{width:112px;height:112px;object-fit:contain;transform:scale(1.75)}
 h1{font-size:30px;margin:12px 0;color:#cc0000}
 .paint-btn{background:#e0e0e0;border:2px solid #000000;padding:10px 22px;font-size:18px;font-weight:bold;cursor:pointer;margin:10px}
@@ -69,19 +68,26 @@ const ART={
   drum:"drum-roll-gaming-sound-effect-hd_gk1l2Vg.mp3",
   bruh:"movie_1.mp3",
   baba:"and-his-name-is-baba-booey.mp3",
-  ddlcClick:"" // <-- Put your DDLC click .mp3 filename here if you uploaded one!
+  ddlcClick:"ddlc-select-sfx (1).mp3"
 };
 const ctx=new(window.AudioContext||window.webkitAudioContext)();
 let locked=false,clicks=0,exploded=false,settingsTrollActive=false,babaLoopAudio=null,toastTimer=null;
 const scr=document.getElementById("screen");
 
-function popSound(){
-  if(ART.ddlcClick && ART.ddlcClick.trim()!==""){new Audio(ART.ddlcClick).play();return}
+const preloadedClick=new Audio(encodeURIComponent(ART.ddlcClick));
+preloadedClick.preload="auto";
+
+function fallbackPop(){
   if(ctx.state==="suspended")ctx.resume();
   const o=ctx.createOscillator(),g=ctx.createGain();
   o.type="triangle";o.frequency.setValueAtTime(620,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1150,ctx.currentTime+.08);
   g.gain.setValueAtTime(.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.09);
   o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09);
+}
+
+function popSound(){
+  preloadedClick.currentTime=0;
+  preloadedClick.play().catch(fallbackPop);
 }
 
 document.addEventListener("click",function(e){
@@ -94,7 +100,7 @@ function showStart(){
   scr.style.backgroundImage="none";scr.innerHTML="";
   const g=document.createElement("div");g.id="start-gate";
   const b=document.createElement("button");b.className="paint-btn";b.style.fontSize="24px";b.innerText="▶ CLICK TO LAUNCH GAME";
-  b.onclick=function(){if(ctx.state==="suspended")ctx.resume();playIntro()};
+  b.onclick=function(){if(ctx.state==="suspended")ctx.resume();preloadedClick.load();playIntro()};
   g.appendChild(b);scr.appendChild(g);
 }
 
@@ -143,10 +149,27 @@ function tapAmogus(){
     const w=document.getElementById("mini-amogus-wrap"),m=document.getElementById("mini-amogus-img");
     if(w){
       const vid=document.createElement("video");
-      vid.id="boom-vid";vid.src=ART.boomVideo;vid.playsInline=true;
-      w.appendChild(vid);
+      vid.src=encodeURIComponent(ART.boomVideo);vid.playsInline=true;
+      const cvs=document.createElement("canvas");
+      cvs.width=115;cvs.height=115;
+      cvs.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:26;pointer-events:none";
+      const c2d=cvs.getContext("2d");
+      w.appendChild(cvs);
+      let running=true;
+      function drawFrame(){
+        if(!running)return;
+        if(vid.readyState>=2){
+          c2d.drawImage(vid,0,0,115,115);
+          const frame=c2d.getImageData(0,0,115,115),d=frame.data;
+          for(let p=0;p<d.length;p+=4){
+            if(d[p+1]>110 && d[p+1]>d[p]*1.35 && d[p+1]>d[p+2]*1.35) d[p+3]=0;
+          }
+          c2d.putImageData(frame,0,0);
+        }
+        requestAnimationFrame(drawFrame);
+      }
       function finishBoom(){
-        vid.remove();
+        running=false;cvs.remove();
         if(m)m.style.opacity="0";
         setTimeout(function(){
           w.innerHTML="";
@@ -155,7 +178,7 @@ function tapAmogus(){
       }
       vid.onended=finishBoom;
       vid.onerror=finishBoom;
-      vid.play().catch(finishBoom);
+      vid.play().then(drawFrame).catch(finishBoom);
     }
   }
 }
