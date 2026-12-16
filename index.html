@@ -7,41 +7,41 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;user-select:none}
 body{margin:0;background:#f0f0f0;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
-#game-window{width:95vw;max-width:740px;height:560px;background:#ffffff;border:2px solid #000000;position:relative;display:flex;flex-direction:column;overflow:hidden}
-#title-bar{background:#000080;color:#ffffff;padding:6px 12px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000000;z-index:20}
-#screen{flex:1;position:relative;padding:14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
-#start-gate{position:absolute;inset:0;background:#ffffff;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:40}
+#game-window{width:95vw;max-width:740px;height:560px;background:transparent url('Untitled14_20261216151840.png') center/100% 100% no-repeat;position:relative;display:flex;flex-direction:column;overflow:hidden;padding:38px 14px 14px 14px}
+#screen{flex:1;position:relative;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+#start-gate{position:absolute;inset:0;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:40}
+#launch-slot{width:340px;height:140px;display:flex;justify-content:center;align-items:center;cursor:pointer}
+#launch-img{width:100%;height:100%;object-fit:contain;pointer-events:none;transition:transform .08s}
+#launch-slot:hover #launch-img{transform:scale(1.06)}
 #intro-screen{position:absolute;inset:0;background-size:100% 100%;background-position:center;background-repeat:no-repeat;display:flex;justify-content:center;align-items:center;z-index:30;transition:opacity .7s ease}
 #intro-pic{width:95%;height:90%;object-fit:contain;animation:spinIn .85s cubic-bezier(.22,1,.36,1) forwards,floatBob 1.2s ease-in-out .85s infinite}
 @keyframes spinIn{0%{transform:scale(.05) rotate(-720deg);opacity:0}100%{transform:scale(1) rotate(0deg);opacity:1}}
 @keyframes floatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 .menu-fade-in{animation:fadeInMenu .8s ease forwards}
 @keyframes fadeInMenu{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-#logo-img{display:block;margin:10px auto 16px auto;width:92%;max-height:205px;object-fit:contain;pointer-events:none;transform:scale(1.4)}
-#menu-buttons-grid{display:grid;grid-template-columns:repeat(2,250px);gap:16px 30px;align-items:center;justify-content:center;margin-top:8px}
-.btn-slot{width:250px;height:95px;display:flex;justify-content:center;align-items:center;cursor:pointer}
+#logo-img{display:block;margin:6px auto 14px auto;width:92%;max-height:195px;object-fit:contain;pointer-events:none;transform:scale(1.4)}
+#menu-buttons-grid{display:grid;grid-template-columns:repeat(2,245px);gap:14px 28px;align-items:center;justify-content:center;margin-top:6px}
+.btn-slot{width:245px;height:90px;display:flex;justify-content:center;align-items:center;cursor:pointer}
 .img-btn{width:100%;height:100%;object-fit:contain;pointer-events:none;transition:transform .08s}
 .btn-slot:hover .img-btn{transform:scale(1.06)}
-#mini-amogus-wrap{position:absolute;top:12px;left:12px;width:115px;height:115px;display:flex;justify-content:center;align-items:center;z-index:25}
-#mini-amogus-img{width:64px;height:64px;object-fit:contain;cursor:pointer;transition:opacity .4s ease,transform .08s}
-#mini-amogus-img:active{transform:scale(.85) rotate(12deg)}
-#mini-grave-img{width:112px;height:112px;object-fit:contain;transform:scale(1.75)}
+#mini-amogus-wrap{position:absolute;top:10px;left:10px;width:110px;height:110px;display:flex;justify-content:center;align-items:center;z-index:25}
+#mini-amogus-img{width:62px;height:62px;object-fit:contain;cursor:pointer;transition:opacity .4s ease,transform .08s}
+#mini-grave-img{width:108px;height:108px;object-fit:contain;transform:scale(1.75)}
 h1{font-size:30px;margin:12px 0;color:#cc0000}
 .paint-btn{background:#e0e0e0;border:2px solid #000000;padding:10px 22px;font-size:18px;font-weight:bold;cursor:pointer;margin:10px}
 .paint-btn:hover{background:#d0d0d0}
-.credits-container{margin-top:75px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
-.credits-text{font-size:22px;font-weight:bold;color:#111111;margin:12px 0;line-height:1.5;text-shadow:1px 1px 0 #ffffff}
+.credits-container{margin-top:65px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
+.credits-text{font-size:21px;font-weight:bold;color:#111111;margin:12px 0;line-height:1.5;text-shadow:1px 1px 0 #ffffff}
 #troll-toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#ff0000;color:#ffff00;border:2px solid #000000;padding:8px 16px;font-weight:bold;font-size:16px;display:none;z-index:100000;white-space:nowrap}
 #jumpscare-overlay{position:absolute;inset:0;background:#ffffff;z-index:9999;display:none;justify-content:center;align-items:center;cursor:not-allowed}
 #jumpscare-pic{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #giant-amogus-overlay{position:fixed;inset:0;background:#ffffff;z-index:99998;display:none;justify-content:center;align-items:center}
 #giant-amogus-pic{width:100vw;height:100vh;object-fit:fill;pointer-events:none}
-.settings-escaped{position:fixed !important;bottom:62px;left:50%;transform:translateX(-50%) rotate(180deg) !important;z-index:99999 !important;width:250px;height:95px}
+.settings-escaped{position:fixed !important;bottom:62px;left:50%;transform:translateX(-50%) rotate(180deg) !important;z-index:99999 !important;width:245px;height:90px}
 </style>
 </head>
 <body>
 <div id="game-window">
-  <div id="title-bar"><span>The_Impossible_Game.exe - Paint</span><span>[ _ ] [ □ ] [ X ]</span></div>
   <div id="screen"></div>
   <div id="jumpscare-overlay"><img id="jumpscare-pic" src="" alt="JUMPSCARE"></div>
 </div>
@@ -49,6 +49,9 @@ h1{font-size:30px;margin:12px 0;color:#cc0000}
 <div id="troll-toast"></div>
 <script>
 const ART={
+  windowFrame:"Untitled14_20261216151840.png",
+  launchBtn:"Untitled14_20261216153201.png",
+  launchHover:"Untitled14_20261216153137.png",
   introBg:"Untitled11_20261215221208.png",
   introName:"Untitled11_20261215221420.png",
   logo:"Untitled8_20261214233043.png",
@@ -92,16 +95,19 @@ function popSound(){
 
 document.addEventListener("click",function(e){
   if(locked){e.stopPropagation();e.preventDefault();return}
-  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#start-gate")||e.target.closest("#slot-settings"))return;
-  if(e.target.closest("button")||e.target.closest(".btn-slot"))popSound();
+  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#slot-settings"))return;
+  if(e.target.closest("button")||e.target.closest(".btn-slot")||e.target.closest("#launch-slot"))popSound();
 },true);
 
 function showStart(){
   scr.style.backgroundImage="none";scr.innerHTML="";
   const g=document.createElement("div");g.id="start-gate";
-  const b=document.createElement("button");b.className="paint-btn";b.style.fontSize="24px";b.innerText="▶ CLICK TO LAUNCH GAME";
-  b.onclick=function(){if(ctx.state==="suspended")ctx.resume();preloadedClick.load();playIntro()};
-  g.appendChild(b);scr.appendChild(g);
+  const slot=document.createElement("div");slot.id="launch-slot";
+  const img=document.createElement("img");img.id="launch-img";img.src=ART.launchBtn;
+  slot.onmouseenter=function(){img.src=ART.launchHover};
+  slot.onmouseleave=function(){img.src=ART.launchBtn};
+  slot.onclick=function(){if(ctx.state==="suspended")ctx.resume();preloadedClick.load();playIntro()};
+  slot.appendChild(img);g.appendChild(slot);scr.appendChild(g);
 }
 
 function playIntro(){
@@ -141,17 +147,22 @@ function showMenu(fade){
 
 function tapAmogus(){
   if(exploded||locked)return;
+  const m=document.getElementById("mini-amogus-img");
+  if(m){
+    m.style.transform="scale(0.75)";
+    setTimeout(function(){if(m)m.style.transform="scale(1)"},100);
+  }
   clicks++;
   if(clicks<5){
     new Audio(ART.bruh).play();
   }else{
     exploded=true;
-    const w=document.getElementById("mini-amogus-wrap"),m=document.getElementById("mini-amogus-img");
+    const w=document.getElementById("mini-amogus-wrap");
     if(w){
       const vid=document.createElement("video");
       vid.src=encodeURIComponent(ART.boomVideo);vid.playsInline=true;
       const cvs=document.createElement("canvas");
-      cvs.width=115;cvs.height=115;
+      cvs.width=110;cvs.height=110;
       cvs.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:26;pointer-events:none";
       const c2d=cvs.getContext("2d");
       w.appendChild(cvs);
@@ -159,8 +170,8 @@ function tapAmogus(){
       function drawFrame(){
         if(!running)return;
         if(vid.readyState>=2){
-          c2d.drawImage(vid,0,0,115,115);
-          const frame=c2d.getImageData(0,0,115,115),d=frame.data;
+          c2d.drawImage(vid,0,0,110,110);
+          const frame=c2d.getImageData(0,0,110,110),d=frame.data;
           for(let p=0;p<d.length;p+=4){
             if(d[p+1]>110 && d[p+1]>d[p]*1.35 && d[p+1]>d[p+2]*1.35) d[p+3]=0;
           }
