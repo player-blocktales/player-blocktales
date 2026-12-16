@@ -1,78 +1,224 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE IMPOSSIBLE GAME</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;user-select:none}
-body{margin:0;background:#f0f0f0;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
-#game-window{width:95vw;max-width:740px;height:560px;background:#ffffff;border:2px solid #000000;position:relative;display:flex;flex-direction:column;overflow:hidden}
-#title-bar{background:#000080;color:#ffffff;padding:6px 12px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000000;z-index:20}
-#screen{flex:1;position:relative;padding:14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
-#start-gate{position:absolute;inset:0;background:#ffffff;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:40}
-#intro-screen{position:absolute;inset:0;background-size:100% 100%;background-position:center;background-repeat:no-repeat;display:flex;justify-content:center;align-items:center;z-index:30;transition:opacity .7s ease}
-#intro-pic{width:95%;height:90%;object-fit:contain;animation:spinIn .85s cubic-bezier(.22,1,.36,1) forwards,floatBob 1.2s ease-in-out .85s infinite}
-@keyframes spinIn{0%{transform:scale(.05) rotate(-720deg);opacity:0}100%{transform:scale(1) rotate(0deg);opacity:1}}
-@keyframes floatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-.menu-fade-in{animation:fadeInMenu .8s ease forwards}
-@keyframes fadeInMenu{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-#logo-img{display:block;margin:10px auto 16px auto;width:92%;max-height:205px;object-fit:contain;pointer-events:none;transform:scale(1.4)}
-#menu-buttons-grid{display:grid;grid-template-columns:repeat(2,250px);gap:16px 30px;align-items:center;justify-content:center;margin-top:8px}
-.btn-slot{width:250px;height:95px;display:flex;justify-content:center;align-items:center;cursor:pointer}
-.img-btn{width:100%;height:100%;object-fit:contain;pointer-events:none;transition:transform .08s}
-#mini-amogus-wrap{position:absolute;top:14px;left:14px;width:100px;height:100px;display:flex;justify-content:center;align-items:center;z-index:25}
-#mini-amogus-img{width:64px;height:64px;object-fit:contain;cursor:pointer;transition:transform .08s}
-#mini-amogus-img:active{transform:scale(.85) rotate(12deg)}
-#mini-grave-img{width:98px;height:98px;object-fit:contain;transform:scale(1.5)}
-#boom-emoji{font-size:62px;line-height:1;transition:opacity .4s ease,transform .4s ease}
-h1{font-size:30px;margin:12px 0;color:#cc0000}
-.paint-btn{background:#e0e0e0;border:2px solid #000000;padding:10px 22px;font-size:18px;font-weight:bold;cursor:pointer;margin:10px}
-.paint-btn:hover{background:#d0d0d0}
-.credits-container{margin-top:75px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
-.credits-text{font-size:22px;font-weight:bold;color:#111111;margin:12px 0;line-height:1.5;text-shadow:1px 1px 0 #ffffff}
-#troll-toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#ff0000;color:#ffff00;border:2px solid #000000;padding:8px 16px;font-weight:bold;font-size:16px;display:none;z-index:100000;white-space:nowrap}
-#jumpscare-overlay{position:absolute;inset:0;background:#ffffff;z-index:9999;display:none;justify-content:center;align-items:center;cursor:not-allowed}
-#jumpscare-pic{width:100%;height:100%;object-fit:contain;pointer-events:none}
-#giant-amogus-overlay{position:fixed;inset:0;background:#ffffff;z-index:99998;display:none;justify-content:center;align-items:center}
-#giant-amogus-pic{width:100vw;height:100vh;object-fit:fill;pointer-events:none}
-.settings-escaped{position:fixed !important;bottom:62px;left:50%;transform:translateX(-50%) rotate(180deg) !important;z-index:99999 !important;width:250px;height:95px}
-</style>
-</head>
-<body>
-<div id="game-window">
-  <div id="title-bar"><span>The_Impossible_Game.exe - Paint</span><span>[ _ ] [ □ ] [ X ]</span></div>
-  <div id="screen"></div>
-  <div id="jumpscare-overlay"><img id="jumpscare-pic" src="" alt="JUMPSCARE"></div>
-</div>
-<div id="giant-amogus-overlay"><img id="giant-amogus-pic" src="" alt="GIANT SUS"></div>
-<div id="troll-toast"></div>
 <script>
-const ART={introBg:"Untitled11_20261215221208.png",introName:"Untitled11_20261215221420.png",logo:"Untitled8_20261214233043.png",playBtn:"Untitled8_20261214231641.png",playHover:"Untitled10_20261215150623.png",creditsBtn:"Untitled8_20261214231546.png",creditsHover:"Untitled10_20261215151632.png",settingsBtn:"Untitled8_20261214231611.png",settingsHover:"Untitled10_20261215151203.png",exitBtn:"Untitled8_20261214231632.png",exitHover:"Untitled10_20261215151027.png",creditsBg:"Untitled9_20261215143104.png",jumpscare:"Untitled9_20261215143149.png",miniAmogus:"amoungus.jpeg",grave:"Untitled12_20261215155313.png",drum:"drum-roll-gaming-sound-effect-hd_gk1l2Vg.mp3",bruh:"movie_1.mp3",baba:"and-his-name-is-baba-booey.mp3"};
+const ART={
+  introBg:"Untitled11_20261215221208.png",
+  introName:"Untitled11_20261215221420.png",
+  logo:"Untitled8_20261214233043.png",
+  playBtn:"Untitled13_20261215225540.png",
+  playHover:"Untitled13_20261215225655.png",
+  creditsBtn:"Untitled13_20261215230202.png",
+  creditsHover:"Untitled13_20261215230126.png",
+  settingsBtn:"Untitled13_20261215230307.png",
+  settingsHover:"Untitled13_20261215225942.png",
+  exitBtn:"Untitled13_20261215230223.png",
+  exitHover:"Untitled13_20261215230019.png",
+  creditsBg:"Untitled9_20261215143104.png",
+  jumpscare:"Untitled9_20261215225405.png",
+  miniAmogus:"amoungus.jpeg",
+  grave:"Untitled12_20261215155313.png",
+  boomVideo:"Screen recording 2026-12-16 2.50.01 PM.webm",
+  drum:"drum-roll-gaming-sound-effect-hd_gk1l2Vg.mp3",
+  bruh:"movie_1.mp3",
+  baba:"and-his-name-is-baba-booey.mp3",
+  ddlcClick:"ddlc-select-sfx (1).mp3"
+};
 const ctx=new(window.AudioContext||window.webkitAudioContext)();
 let locked=false,clicks=0,exploded=false,settingsTrollActive=false,babaLoopAudio=null,toastTimer=null;
 const scr=document.getElementById("screen");
 
-function popSound(){if(ctx.state==="suspended")ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.setValueAtTime(620,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(1150,ctx.currentTime+.08);g.gain.setValueAtTime(.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.09);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.09)}
-function poofSound(){if(ctx.state==="suspended")ctx.resume();const n=ctx.currentTime,b=ctx.createBuffer(1,ctx.sampleRate*.25,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ctx.createBufferSource();s.buffer=b;const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(380,n);f.frequency.exponentialRampToValueAtTime(80,n+.25);const g=ctx.createGain();g.gain.setValueAtTime(.14,n);g.gain.exponentialRampToValueAtTime(.001,n+.25);s.connect(f);f.connect(g);g.connect(ctx.destination);s.start(n)}
-document.addEventListener("click",function(e){if(locked){e.stopPropagation();e.preventDefault();return}if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#start-gate")||e.target.closest("#slot-settings"))return;if(e.target.closest("button")||e.target.closest(".btn-slot"))popSound()},true);
+function popSound(){
+  const a=new Audio(ART.ddlcClick);
+  a.volume=1.0;
+  a.play();
+}
 
-function showStart(){scr.style.backgroundImage="none";scr.innerHTML="";const g=document.createElement("div");g.id="start-gate";const b=document.createElement("button");b.className="paint-btn";b.style.fontSize="24px";b.innerText="▶ CLICK TO LAUNCH GAME";b.onclick=function(){if(ctx.state==="suspended")ctx.resume();playIntro()};g.appendChild(b);scr.appendChild(g)}
+document.addEventListener("click",function(e){
+  if(locked){e.stopPropagation();e.preventDefault();return}
+  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#start-gate")||e.target.closest("#slot-settings"))return;
+  if(e.target.closest("button")||e.target.closest(".btn-slot"))popSound();
+},true);
 
-function playIntro(){scr.style.backgroundImage="none";scr.innerHTML="";const d=document.createElement("div");d.id="intro-screen";d.style.backgroundImage="url('"+ART.introBg+"')";const i=document.createElement("img");i.id="intro-pic";i.src=ART.introName;d.appendChild(i);scr.appendChild(d);const a=new Audio(ART.drum);function end(){d.style.opacity="0";setTimeout(function(){showMenu(true)},700)}a.onended=end;a.onerror=function(){setTimeout(end,2600)};a.play().catch(function(){setTimeout(end,2600)})}
-function makeBtn(id,k1,k2,fn,baseStyle){const s=document.createElement("div");s.className="btn-slot";s.id=id;const i=document.createElement("img");i.src=ART[k1];i.className="img-btn";if(baseStyle)i.style.transform=baseStyle;s.onmouseenter=function(){if(locked)return;i.src=ART[k2];i.style.transform=(baseStyle?baseStyle+" ":"")+"scale(1.06)"};s.onmouseleave=function(){i.src=ART[k1];i.style.transform=baseStyle||""};s.onclick=fn;s.appendChild(i);return s}
+function showStart(){
+  scr.style.backgroundImage="none";scr.innerHTML="";
+  const g=document.createElement("div");g.id="start-gate";
+  const b=document.createElement("button");b.className="paint-btn";b.style.fontSize="24px";b.innerText="▶ CLICK TO LAUNCH GAME";
+  b.onclick=function(){if(ctx.state==="suspended")ctx.resume();playIntro()};
+  g.appendChild(b);scr.appendChild(g);
+}
 
-function showMenu(fade){scr.style.backgroundImage="none";scr.innerHTML="";const w=document.createElement("div");w.id="mini-amogus-wrap";if(exploded){const g=document.createElement("img");g.id="mini-grave-img";g.src=ART.grave;w.appendChild(g)}else{const m=document.createElement("img");m.id="mini-amogus-img";m.src=ART.miniAmogus;m.onclick=tapAmogus;w.appendChild(m)}scr.appendChild(w);const mw=document.createElement("div");if(fade)mw.className="menu-fade-in";mw.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center";const l=document.createElement("img");l.id="logo-img";l.src=ART.logo;mw.appendChild(l);const gr=document.createElement("div");gr.id="menu-buttons-grid";gr.appendChild(makeBtn("slot-play","playBtn","playHover",playScreen,"scale(2.9)"));gr.appendChild(makeBtn("slot-credits","creditsBtn","creditsHover",creditsScreen,""));gr.appendChild(makeBtn("slot-settings","settingsBtn","settingsHover",settingsTroll,""));gr.appendChild(makeBtn("slot-exit","exitBtn","exitHover",fakeExit,"translateY(-10px)"));mw.appendChild(gr);scr.appendChild(mw)}
+function playIntro(){
+  scr.style.backgroundImage="none";scr.innerHTML="";
+  const d=document.createElement("div");d.id="intro-screen";d.style.backgroundImage="url('"+ART.introBg+"')";
+  const i=document.createElement("img");i.id="intro-pic";i.src=ART.introName;d.appendChild(i);scr.appendChild(d);
+  const a=new Audio(ART.drum);
+  function end(){d.style.opacity="0";setTimeout(function(){showMenu(true)},700)}
+  a.onended=end;a.onerror=function(){setTimeout(end,2600)};a.play().catch(function(){setTimeout(end,2600)});
+}
+<script>
+const ART={
+  introBg:"Untitled11_20261215221208.png",
+  introName:"Untitled11_20261215221420.png",
+  logo:"Untitled8_20261214233043.png",
+  playBtn:"Untitled13_20261215225540.png",
+  playHover:"Untitled13_20261215225655.png",
+  creditsBtn:"Untitled13_20261215230202.png",
+  creditsHover:"Untitled13_20261215230126.png",
+  settingsBtn:"Untitled13_20261215230307.png",
+  settingsHover:"Untitled13_20261215225942.png",
+  exitBtn:"Untitled13_20261215230223.png",
+  exitHover:"Untitled13_20261215230019.png",
+  creditsBg:"Untitled9_20261215143104.png",
+  jumpscare:"Untitled9_20261215225405.png",
+  miniAmogus:"amoungus.jpeg",
+  grave:"Untitled12_20261215155313.png",
+  boomVideo:"Screen recording 2026-12-16 2.50.01 PM.webm",
+  drum:"drum-roll-gaming-sound-effect-hd_gk1l2Vg.mp3",
+  bruh:"movie_1.mp3",
+  baba:"and-his-name-is-baba-booey.mp3",
+  ddlcClick:"ddlc-select-sfx (1).mp3"
+};
+const ctx=new(window.AudioContext||window.webkitAudioContext)();
+let locked=false,clicks=0,exploded=false,settingsTrollActive=false,babaLoopAudio=null,toastTimer=null;
+const scr=document.getElementById("screen");
 
-function tapAmogus(){if(exploded||locked)return;clicks++;if(clicks<5){new Audio(ART.bruh).play()}else{exploded=true;poofSound();const w=document.getElementById("mini-amogus-wrap");if(w){w.innerHTML="";const b=document.createElement("span");b.id="boom-emoji";b.innerText="💥";w.appendChild(b);setTimeout(function(){b.style.opacity="0";b.style.transform="scale(1.3)"},30);setTimeout(function(){w.innerHTML="";const g=document.createElement("img");g.id="mini-grave-img";g.src=ART.grave;w.appendChild(g)},430)}}}
+function popSound(){
+  const a=new Audio(ART.ddlcClick);
+  a.volume=1.0;
+  a.play();
+}
 
-function playScreen(){scr.style.backgroundImage="none";scr.innerHTML="";const h=document.createElement("h1");h.innerText="UNDER CONSTRUCTION";const p=document.createElement("p");p.style.cssText="font-size:20px;font-weight:bold";p.innerText="Menu is 100% done!! Tell me what to build for Level 1 next!";const b=document.createElement("button");b.className="paint-btn";b.innerText="BACK TO MENU";b.onclick=function(){showMenu(false)};scr.appendChild(h);scr.appendChild(p);scr.appendChild(b)}
+document.addEventListener("click",function(e){
+  if(locked){e.stopPropagation();e.preventDefault();return}
+  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#start-gate")||e.target.closest("#slot-settings"))return;
+  if(e.target.closest("button")||e.target.closest(".btn-slot"))popSound();
+},true);
 
-function creditsScreen(){scr.style.backgroundImage="url('"+ART.creditsBg+"')";scr.innerHTML="";const box=document.createElement("div");box.className="credits-container";const p=document.createElement("p");p.className="credits-text";p.innerText="special thanks to Eshaal Awan for being awesome and cool\nspecial thanks to Hamna Tariq for being awesome and cool 🥳";const b=document.createElement("button");b.className="paint-btn";b.style.marginTop="18px";b.innerText="BACK TO MENU";b.onclick=function(){showMenu(false)};box.appendChild(p);box.appendChild(b);scr.appendChild(box)}
+function showStart(){
+  scr.style.backgroundImage="none";scr.innerHTML="";
+  const g=document.createElement("div");g.id="start-gate";
+  const b=document.createElement("button");b.className="paint-btn";b.style.fontSize="24px";b.innerText="▶ CLICK TO LAUNCH GAME";
+  b.onclick=function(){if(ctx.state==="suspended")ctx.resume();playIntro()};
+  g.appendChild(b);scr.appendChild(g);
+}
 
-function settingsTroll(){const overlay=document.getElementById("giant-amogus-overlay"),pic=document.getElementById("giant-amogus-pic"),btn=document.getElementById("slot-settings"),t=document.getElementById("troll-toast");if(toastTimer)clearTimeout(toastTimer);if(!settingsTrollActive){settingsTrollActive=true;popSound();pic.src=ART.miniAmogus;overlay.style.display="flex";btn.classList.add("settings-escaped");t.innerText="lol that settings was a TROLL now there's AMOUNGUS LOL U NOOB";t.style.display="block";babaLoopAudio=new Audio(ART.baba);babaLoopAudio.loop=true;babaLoopAudio.play()}else{settingsTrollActive=false;overlay.style.display="none";btn.classList.remove("settings-escaped");if(babaLoopAudio){babaLoopAudio.pause();babaLoopAudio.currentTime=0}new Audio(ART.bruh).play();t.innerText="OK FINE ITS FIXED NOW DONT PRESS SETTINGS U DUMB NOOB";t.style.display="block";toastTimer=setTimeout(function(){t.style.display="none"},3500)}}
+function playIntro(){
+  scr.style.backgroundImage="none";scr.innerHTML="";
+  const d=document.createElement("div");d.id="intro-screen";d.style.backgroundImage="url('"+ART.introBg+"')";
+  const i=document.createElement("img");i.id="intro-pic";i.src=ART.introName;d.appendChild(i);scr.appendChild(d);
+  const a=new Audio(ART.drum);
+  function end(){d.style.opacity="0";setTimeout(function(){showMenu(true)},700)}
+  a.onended=end;a.onerror=function(){setTimeout(end,2600)};a.play().catch(function(){setTimeout(end,2600)});
+}
+function makeBtn(id,k1,k2,fn){
+  const s=document.createElement("div");s.className="btn-slot";s.id=id;
+  const i=document.createElement("img");i.src=ART[k1];i.className="img-btn";
+  s.onmouseenter=function(){if(locked)return;i.src=ART[k2]};
+  s.onmouseleave=function(){i.src=ART[k1]};
+  s.onclick=fn;s.appendChild(i);return s;
+}
 
-function fakeExit(){if(locked)return;locked=true;const o=document.getElementById("jumpscare-overlay"),p=document.getElementById("jumpscare-pic");p.src=ART.jumpscare;o.style.display="flex";const a=new Audio(ART.baba);function end(){o.style.display="none";locked=false}a.onended=end;a.onerror=function(){setTimeout(end,2500)};a.play().catch(function(){setTimeout(end,2500)})}
+function showMenu(fade){
+  scr.style.backgroundImage="none";scr.innerHTML="";
+  const w=document.createElement("div");w.id="mini-amogus-wrap";
+  if(exploded){
+    const g=document.createElement("img");g.id="mini-grave-img";g.src=ART.grave;w.appendChild(g);
+  }else{
+    const m=document.createElement("img");m.id="mini-amogus-img";m.src=ART.miniAmogus;m.onclick=tapAmogus;w.appendChild(m);
+  }
+  scr.appendChild(w);
+  const mw=document.createElement("div");if(fade)mw.className="menu-fade-in";mw.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center";
+  const l=document.createElement("img");l.id="logo-img";l.src=ART.logo;mw.appendChild(l);
+  const gr=document.createElement("div");gr.id="menu-buttons-grid";
+  gr.appendChild(makeBtn("slot-play","playBtn","playHover",playScreen));
+  gr.appendChild(makeBtn("slot-credits","creditsBtn","creditsHover",creditsScreen));
+  gr.appendChild(makeBtn("slot-settings","settingsBtn","settingsHover",settingsTroll));
+  gr.appendChild(makeBtn("slot-exit","exitBtn","exitHover",fakeExit));
+  mw.appendChild(gr);scr.appendChild(mw);
+}
+
+function tapAmogus(){
+  if(exploded||locked)return;
+  clicks++;
+  if(clicks<5){
+    new Audio(ART.bruh).play();
+  }else{
+    exploded=true;
+    const w=document.getElementById("mini-amogus-wrap"),m=document.getElementById("mini-amogus-img");
+    if(w){
+      const vid=document.createElement("video");
+      vid.src=ART.boomVideo;vid.playsInline=true;
+      const cvs=document.createElement("canvas");
+      cvs.width=115;cvs.height=115;
+      cvs.style.cssText="position:absolute;inset:0;width:100%;height:100%;z-index:26;pointer-events:none";
+      const c2d=cvs.getContext("2d");
+      w.appendChild(cvs);
+      let running=true;
+      function drawFrame(){
+        if(!running)return;
+        if(vid.readyState>=2){
+          c2d.drawImage(vid,0,0,115,115);
+          const frame=c2d.getImageData(0,0,115,115),d=frame.data;
+          for(let p=0;p<d.length;p+=4){
+            if(d[p+1]>110 && d[p+1]>d[p]*1.35 && d[p+1]>d[p+2]*1.35) d[p+3]=0;
+          }
+          c2d.putImageData(frame,0,0);
+        }
+        requestAnimationFrame(drawFrame);
+      }
+      function finishBoom(){
+        running=false;cvs.remove();
+        if(m)m.style.opacity="0";
+        setTimeout(function(){
+          w.innerHTML="";
+          const g=document.createElement("img");g.id="mini-grave-img";g.src=ART.grave;w.appendChild(g);
+        },400);
+      }
+      vid.onended=finishBoom;
+      vid.onerror=finishBoom;
+      vid.play().then(drawFrame).catch(finishBoom);
+    }
+  }
+}
+
+function playScreen(){
+  scr.style.backgroundImage="none";scr.innerHTML="";
+  const h=document.createElement("h1");h.innerText="UNDER CONSTRUCTION";
+  const p=document.createElement("p");p.style.cssText="font-size:20px;font-weight:bold";p.innerText="Menu is 100% done!! Tell me what to build for Level 1 next!";
+  const b=document.createElement("button");b.className="paint-btn";b.innerText="BACK TO MENU";b.onclick=function(){showMenu(false)};
+  scr.appendChild(h);scr.appendChild(p);scr.appendChild(b);
+}
+
+function creditsScreen(){
+  scr.style.backgroundImage="url('"+ART.creditsBg+"')";scr.innerHTML="";
+  const box=document.createElement("div");box.className="credits-container";
+  const p=document.createElement("p");p.className="credits-text";p.innerText="special thanks to Eshaal Awan for being awesome and cool\nspecial thanks to Hamna Tariq for being awesome and cool 🥳";
+  const b=document.createElement("button");b.className="paint-btn";b.style.marginTop="18px";b.innerText="BACK TO MENU";b.onclick=function(){showMenu(false)};
+  box.appendChild(p);box.appendChild(b);scr.appendChild(box);
+}
+
+function settingsTroll(){
+  const overlay=document.getElementById("giant-amogus-overlay"),pic=document.getElementById("giant-amogus-pic"),btn=document.getElementById("slot-settings"),t=document.getElementById("troll-toast");
+  if(toastTimer)clearTimeout(toastTimer);
+  if(!settingsTrollActive){
+    settingsTrollActive=true;popSound();pic.src=ART.miniAmogus;overlay.style.display="flex";btn.classList.add("settings-escaped");
+    t.innerText="lol that settings was a TROLL now there's AMOUNGUS LOL U NOOB";t.style.display="block";
+    babaLoopAudio=new Audio(ART.baba);babaLoopAudio.loop=true;babaLoopAudio.play();
+  }else{
+    settingsTrollActive=false;overlay.style.display="none";btn.classList.remove("settings-escaped");
+    if(babaLoopAudio){babaLoopAudio.pause();babaLoopAudio.currentTime=0}
+    new Audio(ART.bruh).play();
+    t.innerText="OK FINE ITS FIXED NOW DONT PRESS SETTINGS U DUMB NOOB";t.style.display="block";
+    toastTimer=setTimeout(function(){t.style.display="none"},3500);
+  }
+}
+
+function fakeExit(){
+  if(locked)return;locked=true;
+  const o=document.getElementById("jumpscare-overlay"),p=document.getElementById("jumpscare-pic");
+  p.src=ART.jumpscare;o.style.display="flex";
+  const a=new Audio(ART.baba);
+  function end(){o.style.display="none";locked=false}
+  a.onended=end;a.onerror=function(){setTimeout(end,2500)};a.play().catch(function(){setTimeout(end,2500)});
+}
 
 showStart();
 </script>
