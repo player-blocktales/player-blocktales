@@ -6,7 +6,7 @@
 <title>THE IMPOSSIBLE GAME</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;user-select:none}
-body{margin:0;background:#f0f0f0;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+body{margin:0;background-color:#f4fbff;background-image:radial-gradient(#a8dcff 6px,transparent 6px),radial-gradient(#a8dcff 6px,#f4fbff 6px);background-size:48px 48px;background-position:0 0,24px 24px;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
 #game-window{width:95vw;max-width:740px;height:560px;background:transparent url('Untitled15_20261216154825.png') center/100% 100% no-repeat;position:relative;display:flex;flex-direction:column;overflow:hidden;padding:38px 14px 14px 14px}
 #screen{flex:1;position:relative;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
 #start-gate{position:absolute;inset:0;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:40}
@@ -19,9 +19,9 @@ body{margin:0;background:#f0f0f0;display:flex;justify-content:center;align-items
 @keyframes floatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 .menu-fade-in{animation:fadeInMenu .8s ease forwards}
 @keyframes fadeInMenu{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-#logo-img{display:block;margin:6px auto 14px auto;width:92%;max-height:195px;object-fit:contain;pointer-events:none;transform:scale(1.4)}
-#menu-buttons-grid{display:grid;grid-template-columns:repeat(2,245px);gap:14px 28px;align-items:center;justify-content:center;margin-top:6px}
-.btn-slot{width:245px;height:90px;display:flex;justify-content:center;align-items:center;cursor:pointer}
+#logo-img{display:block;margin:4px auto 10px auto;width:92%;max-height:165px;object-fit:contain;pointer-events:none;transform:scale(1.35)}
+#menu-buttons-grid{display:grid;grid-template-columns:repeat(2,280px);gap:14px 26px;align-items:center;justify-content:center;margin-top:6px}
+.btn-slot{width:280px;height:108px;display:flex;justify-content:center;align-items:center;cursor:pointer}
 .img-btn{width:100%;height:100%;object-fit:contain;pointer-events:none;transition:transform .08s}
 .btn-slot:hover .img-btn{transform:scale(1.06)}
 #mini-amogus-wrap{position:absolute;top:10px;left:10px;width:110px;height:110px;display:flex;justify-content:center;align-items:center;z-index:25}
@@ -37,7 +37,7 @@ h1{font-size:30px;margin:12px 0;color:#cc0000}
 #jumpscare-pic{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #giant-amogus-overlay{position:fixed;inset:0;background:#ffffff;z-index:99998;display:none;justify-content:center;align-items:center}
 #giant-amogus-pic{width:100vw;height:100vh;object-fit:fill;pointer-events:none}
-.settings-escaped{position:fixed !important;bottom:62px;left:50%;transform:translateX(-50%) rotate(180deg) !important;z-index:99999 !important;width:245px;height:90px}
+.settings-escaped{position:fixed !important;bottom:62px;left:50%;transform:translateX(-50%) rotate(180deg) !important;z-index:99999 !important;width:280px;height:108px}
 </style>
 </head>
 <body>
