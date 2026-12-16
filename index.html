@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;user-select:none}
 body{margin:0;background:#f0f0f0;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
-#game-window{width:95vw;max-width:740px;height:560px;background:transparent url('Untitled14_20261216151840.png') center/100% 100% no-repeat;position:relative;display:flex;flex-direction:column;overflow:hidden;padding:38px 14px 14px 14px}
+#game-window{width:95vw;max-width:740px;height:560px;background:transparent url('Untitled15_20261216154825.png') center/100% 100% no-repeat;position:relative;display:flex;flex-direction:column;overflow:hidden;padding:38px 14px 14px 14px}
 #screen{flex:1;position:relative;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;overflow:hidden;background-size:100% 100%;background-position:center;background-repeat:no-repeat}
 #start-gate{position:absolute;inset:0;background:transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:40}
 #launch-slot{width:340px;height:140px;display:flex;justify-content:center;align-items:center;cursor:pointer}
@@ -47,9 +47,10 @@ h1{font-size:30px;margin:12px 0;color:#cc0000}
 </div>
 <div id="giant-amogus-overlay"><img id="giant-amogus-pic" src="" alt="GIANT SUS"></div>
 <div id="troll-toast"></div>
+
 <script>
 const ART={
-  windowFrame:"Untitled14_20261216151840.png",
+  windowFrame:"Untitled15_20261216154825.png",
   launchBtn:"Untitled14_20261216153201.png",
   launchHover:"Untitled14_20261216153137.png",
   introBg:"Untitled11_20261215221208.png",
@@ -118,6 +119,7 @@ function playIntro(){
   function end(){d.style.opacity="0";setTimeout(function(){showMenu(true)},700)}
   a.onended=end;a.onerror=function(){setTimeout(end,2600)};a.play().catch(function(){setTimeout(end,2600)});
 }
+
 function makeBtn(id,k1,k2,fn){
   const s=document.createElement("div");s.className="btn-slot";s.id=id;
   const i=document.createElement("img");i.src=ART[k1];i.className="img-btn";
@@ -239,3 +241,4 @@ showStart();
 </script>
 </body>
 </html>
+
