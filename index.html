@@ -219,14 +219,16 @@ function creditsScreen(){
 }
 
 function settingsTroll(){
-  const overlay=document.getElementById("giant-amogus-overlay"),pic=document.getElementById("giant-amogus-pic"),btn=document.getElementById("slot-settings"),t=document.getElementById("troll-toast");
+  const overlay=document.getElementById("giant-amogus-overlay"),pic=document.getElementById("giant-amogus-pic"),btn=document.getElementById("slot-settings"),t=document.getElementById("troll-toast"),grid=document.getElementById("menu-buttons-grid"),exitSlot=document.getElementById("slot-exit");
   if(toastTimer)clearTimeout(toastTimer);
   if(!settingsTrollActive){
-    settingsTrollActive=true;popSound();pic.src=ART.miniAmogus;overlay.style.display="flex";btn.classList.add("settings-escaped");
+    settingsTrollActive=true;popSound();pic.src=ART.miniAmogus;overlay.style.display="flex";
+    document.body.appendChild(btn);btn.classList.add("settings-escaped");
     t.innerText="lol that settings was a TROLL now there's AMOUNGUS LOL U NOOB";t.style.display="block";
     babaLoopAudio=new Audio(ART.baba);babaLoopAudio.loop=true;babaLoopAudio.play();
   }else{
     settingsTrollActive=false;overlay.style.display="none";btn.classList.remove("settings-escaped");
+    if(grid&&exitSlot)grid.insertBefore(btn,exitSlot);
     if(babaLoopAudio){babaLoopAudio.pause();babaLoopAudio.currentTime=0}
     new Audio(ART.bruh).play();
     t.innerText="OK FINE ITS FIXED NOW DONT PRESS SETTINGS U DUMB NOOB";t.style.display="block";
