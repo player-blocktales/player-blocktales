@@ -149,13 +149,13 @@ function renderYesNoScreen(promptText, onYes, onNo) {
   wrap.appendChild(row);
   scr.appendChild(wrap);
 
-  // Attach BACK TO MENU directly to the game window bottom-left!
+  // Bigger BACK TO MENU button moved cleanly away from the corner
   const gameWin = document.getElementById("game-window");
   const backBtn = document.createElement("button");
   backBtn.id = "inst-back-btn";
   backBtn.className = "paint-btn";
   backBtn.innerText = "BACK TO MENU";
-  backBtn.style.cssText = "position:absolute;bottom:18px;left:22px;margin:0;padding:8px 16px;font-size:15px;z-index:999;";
+  backBtn.style.cssText = "position:absolute;bottom:28px;left:32px;margin:0;padding:11px 22px;font-size:18px;z-index:999;";
   backBtn.onclick = function() {
     if (typeof popSound === "function") popSound();
     clearLevelView();
