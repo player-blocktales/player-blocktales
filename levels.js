@@ -75,7 +75,7 @@ function renderYesNoScreen(promptText, onYes, onNo) {
   scr.style.backgroundRepeat = "no-repeat";
 
   const wrap = document.createElement("div");
-  wrap.style.cssText = "width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;box-sizing:border-box;";
+  wrap.style.cssText = "width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;box-sizing:border-box;position:relative;";
 
   const title = document.createElement("div");
   title.innerText = promptText;
@@ -141,6 +141,17 @@ function renderYesNoScreen(promptText, onYes, onNo) {
   row.appendChild(slash);
   row.appendChild(noBox);
   wrap.appendChild(row);
+
+  const backBtn = document.createElement("button");
+  backBtn.className = "paint-btn";
+  backBtn.innerText = "BACK TO MENU";
+  backBtn.style.cssText = "position:absolute;bottom:8px;left:8px;margin:0;padding:8px 16px;font-size:15px;";
+  backBtn.onclick = function() {
+    clearLevelView();
+    showMenu(false);
+  };
+  wrap.appendChild(backBtn);
+
   scr.appendChild(wrap);
 
   setLevelKeyHandler(function(e) {
@@ -187,4 +198,3 @@ function startLevel1() {
     scr.appendChild(back);
   }
 }
-
