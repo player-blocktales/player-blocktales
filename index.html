@@ -27,6 +27,8 @@ body{margin:0;background-color:#f4fbff;background-image:radial-gradient(#a8dcff 
 #mini-amogus-wrap{position:absolute;top:10px;left:10px;width:110px;height:110px;display:flex;justify-content:center;align-items:center;z-index:25}
 #mini-amogus-img{width:62px;height:62px;object-fit:contain;cursor:pointer;transition:opacity .4s ease,transform .08s}
 #mini-grave-img{width:108px;height:108px;object-fit:contain;transform:scale(1.75)}
+#doodle-hello-img{position:absolute;top:14px;right:14px;width:62px;height:62px;object-fit:contain;cursor:pointer;z-index:25;transition:transform .08s}
+#doodle-star-img{position:absolute;bottom:10px;right:12px;width:62px;height:62px;object-fit:contain;pointer-events:none;z-index:25}
 h1{font-size:30px;margin:12px 0;color:#cc0000}
 .paint-btn{background:#e0e0e0;border:2px solid #000000;padding:10px 22px;font-size:18px;font-weight:bold;cursor:pointer;margin:10px}
 .paint-btn:hover{background:#d0d0d0}
@@ -67,11 +69,14 @@ const ART={
   jumpscare:"Untitled9_20261215225405.png",
   miniAmogus:"amoungus.jpeg",
   grave:"Untitled12_20261215155313.png",
+  starDoodle:"Untitled16_20261217155103.png",
+  helloDoodle:"Untitled16_20261217160112.png",
   boomVideo:"Screen recording 2026-12-16 2.50.01 PM.webm",
   drum:"drum-roll-gaming-sound-effect-hd_gk1l2Vg.mp3",
   bruh:"movie_1.mp3",
   baba:"and-his-name-is-baba-booey.mp3",
-  ddlcClick:"ddlc-select-sfx (1).mp3"
+  ddlcClick:"ddlc-select-sfx (1).mp3",
+  helloSound:"hello-sound-effect-rare.mp3"
 };
 const ctx=new(window.AudioContext||window.webkitAudioContext)();
 let locked=false,clicks=0,exploded=false,settingsTrollActive=false,babaLoopAudio=null,toastTimer=null,launching=false;
@@ -98,7 +103,7 @@ function popSound(){
 
 document.addEventListener("click",function(e){
   if(locked){e.stopPropagation();e.preventDefault();return}
-  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#slot-settings")||e.target.closest("#launch-slot"))return;
+  if(e.target.closest("#slot-exit")||e.target.closest("#mini-amogus-wrap")||e.target.closest("#slot-settings")||e.target.closest("#launch-slot")||e.target.closest("#doodle-hello-img"))return;
   if(e.target.closest("button")||e.target.closest(".btn-slot"))popSound();
 },true);
 
@@ -151,6 +156,23 @@ function showMenu(fade){
     const m=document.createElement("img");m.id="mini-amogus-img";m.src=ART.miniAmogus;m.onclick=tapAmogus;w.appendChild(m);
   }
   scr.appendChild(w);
+
+  const helloDoodle=document.createElement("img");
+  helloDoodle.id="doodle-hello-img";
+  helloDoodle.src=ART.helloDoodle;
+  helloDoodle.onclick=function(){
+    if(locked||settingsTrollActive)return;
+    helloDoodle.style.transform="scale(0.75)";
+    setTimeout(function(){helloDoodle.style.transform="scale(1)"},100);
+    new Audio(ART.helloSound).play();
+  };
+  scr.appendChild(helloDoodle);
+
+  const starDoodle=document.createElement("img");
+  starDoodle.id="doodle-star-img";
+  starDoodle.src=ART.starDoodle;
+  scr.appendChild(starDoodle);
+
   const mw=document.createElement("div");if(fade)mw.className="menu-fade-in";mw.style.cssText="width:100%;display:flex;flex-direction:column;align-items:center";
   const l=document.createElement("img");l.id="logo-img";l.src=ART.logo;mw.appendChild(l);
   const gr=document.createElement("div");gr.id="menu-buttons-grid";
