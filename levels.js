@@ -19,8 +19,14 @@ function setLevelKeyHandler(fn) {
   }
 }
 
+function removeInstBackBtn() {
+  const oldBtn = document.getElementById("inst-back-btn");
+  if (oldBtn) oldBtn.remove();
+}
+
 function clearLevelView() {
   setLevelKeyHandler(null);
+  removeInstBackBtn();
   if (typeof clearView === "function") {
     clearView();
   } else {
@@ -75,7 +81,7 @@ function renderYesNoScreen(promptText, onYes, onNo) {
   scr.style.backgroundRepeat = "no-repeat";
 
   const wrap = document.createElement("div");
-  wrap.style.cssText = "width:100%;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;box-sizing:border-box;";
+  wrap.style.cssText = "width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;box-sizing:border-box;";
 
   const title = document.createElement("div");
   title.innerText = promptText;
@@ -143,16 +149,19 @@ function renderYesNoScreen(promptText, onYes, onNo) {
   wrap.appendChild(row);
   scr.appendChild(wrap);
 
+  // Attach BACK TO MENU directly to the game window bottom-left!
+  const gameWin = document.getElementById("game-window");
   const backBtn = document.createElement("button");
+  backBtn.id = "inst-back-btn";
   backBtn.className = "paint-btn";
   backBtn.innerText = "BACK TO MENU";
-  backBtn.style.cssText = "position:absolute;bottom:10px;left:10px;margin:0;padding:8px 16px;font-size:15px;z-index:35;";
+  backBtn.style.cssText = "position:absolute;bottom:18px;left:22px;margin:0;padding:8px 16px;font-size:15px;z-index:999;";
   backBtn.onclick = function() {
     if (typeof popSound === "function") popSound();
     clearLevelView();
     showMenu(false);
   };
-  scr.appendChild(backBtn);
+  gameWin.appendChild(backBtn);
 
   setLevelKeyHandler(function(e) {
     const k = e.key.toLowerCase();
