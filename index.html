@@ -30,7 +30,7 @@ body{margin:0;background-color:#f4fbff;background-image:radial-gradient(#a8dcff 
 h1{font-size:30px;margin:12px 0;color:#cc0000}
 .paint-btn{background:#e0e0e0;border:2px solid #000000;padding:10px 22px;font-size:18px;font-weight:bold;cursor:pointer;margin:10px}
 .paint-btn:hover{background:#d0d0d0}
-.credits-container{margin-top:65px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
+.credits-container{margin-top:52px;padding:10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1}
 .credits-text{font-size:21px;font-weight:bold;color:#111111;margin:12px 0;line-height:1.5;text-shadow:1px 1px 0 #ffffff}
 #troll-toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#ff0000;color:#ffff00;border:2px solid #000000;padding:8px 16px;font-weight:bold;font-size:16px;display:none;z-index:100000;white-space:nowrap}
 #jumpscare-overlay{position:absolute;inset:0;background:#ffffff;z-index:9999;display:none;justify-content:center;align-items:center;cursor:not-allowed}
@@ -221,9 +221,12 @@ function playScreen(){
 function creditsScreen(){
   scr.style.backgroundImage="url('"+ART.creditsBg+"')";clearView();
   const box=document.createElement("div");box.className="credits-container";
-  const p=document.createElement("p");p.className="credits-text";p.innerText="special thanks to Eshaal Awan for being awesome and cool\nspecial thanks to Hamna Tariq for being awesome and cool 🥳";
-  const b=document.createElement("button");b.className="paint-btn";b.style.marginTop="18px";b.innerText="BACK TO MENU";b.onclick=function(){showMenu(false)};
-  box.appendChild(p);box.appendChild(b);scr.appendChild(box);
+  const p=document.createElement("p");p.className="credits-text";p.style.cssText="font-size:19px;margin:6px 0;line-height:1.4";
+  p.innerText="special thanks to Eshaal Awan for being awesome and cool\nspecial thanks to Hamna Tariq for being awesome and cool 🥳";
+  const p2=document.createElement("p");p2.className="credits-text";p2.style.cssText="font-size:16px;margin:8px 0 4px 0;line-height:1.35";
+  p2.innerText="a parody of Splapp-Me-Do's \"The Impossible Quiz\". full credits to Splapp-Me-Do for the original awesome game!";
+  const b=document.createElement("button");b.className="paint-btn";b.style.marginTop="12px";b.innerText="BACK TO MENU";b.onclick=function(){showMenu(false)};
+  box.appendChild(p);box.appendChild(p2);box.appendChild(b);scr.appendChild(box);
 }
 
 function settingsTroll(){
