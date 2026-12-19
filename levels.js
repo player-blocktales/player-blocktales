@@ -603,7 +603,7 @@ function runLevel1Game() {
   let bobbyX = W / 2;
   const bobbyY = H - 108;
 
-  const moveSpeed = (maxBobbyX - minBobbyX) / 108;
+  const moveSpeed = (maxBobbyX - minBobbyX) / 75;
 
   let leftHeld = false;
   let rightHeld = false;
@@ -615,7 +615,7 @@ function runLevel1Game() {
   let items = [];
   let finished = false;
   let lastBombTime = performance.now();
-  let nextFoodDelay = 620;
+  let nextFoodDelay = 520;
   let lastFoodSpawn = performance.now();
   let activeBoomCanvases = [];
 
@@ -737,12 +737,11 @@ function runLevel1Game() {
       }
     }
 
-    // Foods & regular hazards are bigger (104px), bombs (108px), while Amoungus stays at 84px!
     const size = chosen.kind === "bomb" ? 108 : (chosen.kind === "amogus" ? 84 : 104);
     const x = findNonOverlappingX(size);
     const startY = -58;
     const travelDist = bobbyY - startY;
-    const framesToReach = chosen.kind === "bomb" ? 120 : 180;
+    const framesToReach = chosen.kind === "bomb" ? 90 : 126;
     const vy = travelDist / framesToReach;
 
     const el = document.createElement("img");
@@ -775,16 +774,16 @@ function runLevel1Game() {
     winBannerImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:75;";
     scr.appendChild(winBannerImg);
 
+    // Slightly smaller confetti (78% scale), fades in over 1s and lasts the whole cheering sound
     const confettiImg = document.createElement("img");
     confettiImg.src = ART_L.winConfetti;
-    confettiImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:80;opacity:0;transition:opacity 1s ease;";
+    confettiImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:80;opacity:0;transform:scale(0.78);transform-origin:center top;transition:opacity 1s ease;";
     scr.appendChild(confettiImg);
     void confettiImg.offsetWidth;
     requestAnimationFrame(function() {
       confettiImg.style.opacity = "1";
     });
 
-    // Win Speech Bubble (Untitled28_20261220003950.png) on the left of Bobby, following him!
     const winSpeechImg = document.createElement("img");
     winSpeechImg.src = ART_L.winBubble;
     winSpeechImg.style.cssText = "position:absolute;width:195px;height:130px;object-fit:contain;pointer-events:none;z-index:78;left:" + Math.max(8, bobbyX - 245) + "px;bottom:102px;";
@@ -839,7 +838,7 @@ function runLevel1Game() {
 
     if (now - lastFoodSpawn >= nextFoodDelay) {
       lastFoodSpawn = now;
-      nextFoodDelay = 580 + Math.random() * 520;
+      nextFoodDelay = 480 + Math.random() * 400;
       spawnFallingItem(false);
     }
 
