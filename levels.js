@@ -201,7 +201,6 @@ function animateLifeDrop(newLives) {
   }, 200);
 }
 
-// Plays vine-boom.mp3 + shows top-right warning that fades out smoothly AFTER vine-boom ends
 function triggerLifeLostWarning() {
   const boomSfx = new Audio(ART_L.vineBoomSfx);
 
@@ -466,7 +465,6 @@ function showGameOver() {
   logoImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:20;";
   scr.appendChild(logoImg);
 
-  // Try Again fades in smoothly 2 seconds AFTER the 1.5s Game Over logo spin finishes (at 3.5s) & scales up slightly on hover
   const tryTimer = setTimeout(function() {
     if (!scr.contains(logoImg)) return;
     const tryLayer = makeOriginalSpotOverlayBtn(
@@ -588,10 +586,9 @@ function runLevel1Game() {
   bubbleImg.style.cssText = "position:absolute;width:195px;height:130px;object-fit:contain;pointer-events:none;z-index:45;display:none;";
   scr.appendChild(bubbleImg);
 
-  // Bigger Bobby sprite (158 x 205 px)
   const bobbyEl = document.createElement("img");
   bobbyEl.src = ART_L.bobbyNormal;
-  bobbyEl.style.cssText = "position:absolute;bottom:4px;width:158px;height:205px;object-fit:contain;pointer-events:none;z-index:40;transform:translateX(-50%) scaleX(1);";
+  bobbyEl.style.cssText = "position:absolute;bottom:4px;width:158px;height:205px;object-fit:contain;pointer-events:none;z-index:40;transform:translateX(-50%);";
   scr.appendChild(bobbyEl);
 
   const itemsLayer = document.createElement("div");
@@ -603,11 +600,10 @@ function runLevel1Game() {
   const minBobbyX = 76;
   const maxBobbyX = W - 76;
   let bobbyX = W / 2;
-  let facingDir = 1;
   const bobbyY = H - 108;
 
-  // Full left side to full right side in 2.5 seconds (150 frames at 60fps)
-  const moveSpeed = (maxBobbyX - minBobbyX) / 150;
+  // Faster Bobby (~1.8s across the full screen)
+  const moveSpeed = (maxBobbyX - minBobbyX) / 108;
 
   let leftHeld = false;
   let rightHeld = false;
@@ -741,12 +737,10 @@ function runLevel1Game() {
       }
     }
 
-    // Bigger food, hazards (84px), and bombs (90px)
     const size = chosen.kind === "bomb" ? 90 : 84;
     const x = findNonOverlappingX(size);
     const startY = -50;
     const travelDist = bobbyY - startY;
-    // Food & regular hazards take 3 seconds (180 frames); bombs take 2 seconds (120 frames)
     const framesToReach = chosen.kind === "bomb" ? 120 : 180;
     const vy = travelDist / framesToReach;
 
@@ -775,13 +769,11 @@ function runLevel1Game() {
     bubbleImg.style.display = "none";
     itemsLayer.innerHTML = "";
 
-    // Win Banner in exact original position & size
     const winBannerImg = document.createElement("img");
     winBannerImg.src = ART_L.winBanner;
     winBannerImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:75;";
     scr.appendChild(winBannerImg);
 
-    // Confetti in exact original position & size, fades in over 1 second and lasts the whole cheering sound
     const confettiImg = document.createElement("img");
     confettiImg.src = ART_L.winConfetti;
     confettiImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:80;opacity:0;transition:opacity 1s ease;";
@@ -791,9 +783,7 @@ function runLevel1Game() {
       confettiImg.style.opacity = "1";
     });
 
-    // Win Bobby jumps up and down the whole time
     bobbyEl.src = ART_L.bobbyWin;
-    bobbyEl.style.transform = "translateX(-50%) scaleX(1)";
     let jumping = true;
     const jumpStart = performance.now();
     function jumpAnim(now) {
@@ -805,7 +795,6 @@ function runLevel1Game() {
     }
     requestAnimationFrame(jumpAnim);
 
-    // Win screen lasts for the EXACT duration of crowd_small_chil_ec049202_9klCwI6.mp3!
     const cheerSfx = new Audio(ART_L.winCheeringSfx);
     let advanced = false;
     function finishWinScreen() {
@@ -823,31 +812,22 @@ function runLevel1Game() {
   function gameLoop(now) {
     if (finished) return;
 
-    if (leftHeld && !rightHeld) {
-      bobbyX -= moveSpeed;
-      facingDir = -1;
-    } else if (rightHeld && !leftHeld) {
-      bobbyX += moveSpeed;
-      facingDir = 1;
-    }
+    if (leftHeld && !rightHeld) bobbyX -= moveSpeed;
+    if (rightHeld && !leftHeld) bobbyX += moveSpeed;
     if (bobbyX < minBobbyX) bobbyX = minBobbyX;
     if (bobbyX > maxBobbyX) bobbyX = maxBobbyX;
 
     bobbyEl.style.left = bobbyX + "px";
-    bobbyEl.style.transform = "translateX(-50%) scaleX(" + facingDir + ")";
 
-    // Explosion video follows Bobby live
     for (let b = 0; b < activeBoomCanvases.length; b++) {
       activeBoomCanvases[b].style.left = bobbyX + "px";
     }
 
-    // Bomb spawns every 8 seconds
     if (now - lastBombTime >= 8000) {
       lastBombTime = now;
       spawnFallingItem(true);
     }
 
-    // Random food/non-bomb hazards (max 8 items on screen)
     if (now - lastFoodSpawn >= nextFoodDelay) {
       lastFoodSpawn = now;
       nextFoodDelay = 580 + Math.random() * 520;
@@ -922,7 +902,6 @@ function runLevel1Game() {
       }
     }
 
-    // 5-second hunger timer -> Drooling Bobby + "IM HUNGRY FEED ME" side bubble
     const isHungry = (now - lastFedTime >= 5000);
     if (isHungry && now >= grossUntil && activeBubbleType !== "hungry") {
       triggerBubble(ART_L.bubbleHungry, 999999, "hungry");
@@ -938,23 +917,17 @@ function runLevel1Game() {
       bobbyEl.src = ART_L.bobbyNormal;
     }
 
-    // Speech bubble flips with Bobby & follows him smoothly without clipping off-screen
+    // Speech bubble follows Bobby smoothly without flipping text backwards
     if (bubbleImg.style.display === "block") {
       if (now > bubbleUntil && activeBubbleType !== "hungry") {
         bubbleImg.style.display = "none";
         activeBubbleType = "";
       } else {
         bubbleImg.style.bottom = "102px";
-        let placeOnLeft = (facingDir === -1);
-        if (bobbyX > W - 260) placeOnLeft = true;
-        if (bobbyX < 260) placeOnLeft = false;
-
-        if (placeOnLeft) {
+        if (bobbyX > W - 260) {
           bubbleImg.style.left = (bobbyX - 245) + "px";
-          bubbleImg.style.transform = "scaleX(-1)";
         } else {
           bubbleImg.style.left = (bobbyX + 54) + "px";
-          bubbleImg.style.transform = "scaleX(1)";
         }
       }
     }
