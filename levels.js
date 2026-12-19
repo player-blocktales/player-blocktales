@@ -14,6 +14,7 @@ const ART_L = {
   num3: "Untitled20_20261218145923.png",
   num2: "Untitled20_20261218150111.png",
   num1: "Untitled20_20261218150128.png",
+  lifeWarning: "Untitled22_20261218163655.png",
 
   gameOverBg: "Untitled21_20261218151639.png",
   gameOverLogo: "Untitled21_20261218151632.png",
@@ -26,6 +27,10 @@ const ART_L = {
   bobbyDrool: "Untitled23_20261219145732.png",
   bobbyGross: "Untitled23_20261219145726.png",
   bobbyWin: "Untitled23_20261219145722.png",
+
+  winBanner: "Untitled26_20261219231737.png",
+  winConfetti: "Untitled27_20261219234122.png",
+  winCheeringSfx: "crowd_small_chil_ec049202_9klCwI6.mp3",
 
   bubbleHungry: "Untitled24_20261219150409.png",
   bubbleBattery: "Untitled24_20261219150533.png",
@@ -65,14 +70,9 @@ const ART_L = {
       0% { transform: rotate(-720deg) scale(0.35); opacity: 0; }
       100% { transform: rotate(0deg) scale(1); opacity: 1; }
     }
-    @keyframes simpleFadeIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
     .life-spin-out { animation: lifeSpinOut 0.2s linear forwards; }
     .life-spin-in { animation: lifeSpinIn 0.5s cubic-bezier(.22,1,.36,1) forwards; }
-    .go-logo-anim { animation: goLogoSpinFadeIn 1s cubic-bezier(.22,1,.36,1) forwards; }
-    .try-again-fade { animation: simpleFadeIn 0.8s ease forwards; }
+    .go-logo-anim { animation: goLogoSpinFadeIn 1.5s cubic-bezier(.22,1,.36,1) forwards; }
   `;
   document.head.appendChild(st);
 })();
@@ -145,7 +145,6 @@ function clearLevelView() {
   }
 }
 
-// Re-bind the Play button reliably every time the menu opens!
 function bindPlayButtonHook() {
   const playSlot = document.getElementById("slot-play");
   if (playSlot) {
@@ -202,10 +201,40 @@ function animateLifeDrop(newLives) {
   }, 200);
 }
 
-function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn, fallbackZone) {
+// Plays vine-boom.mp3 + shows top-right warning that fades out smoothly AFTER vine-boom ends
+function triggerLifeLostWarning() {
+  const boomSfx = new Audio(ART_L.vineBoomSfx);
+
+  const oldWarn = document.getElementById("life-lost-warning");
+  if (oldWarn) oldWarn.remove();
+
+  const warnImg = document.createElement("img");
+  warnImg.id = "life-lost-warning";
+  warnImg.src = ART_L.lifeWarning;
+  warnImg.style.cssText = "position:absolute;top:12px;right:14px;width:210px;height:auto;max-height:130px;object-fit:contain;pointer-events:none;z-index:70;opacity:1;transition:opacity 0.85s ease;";
+  scr.appendChild(warnImg);
+
+  let faded = false;
+  function fadeOutWarning() {
+    if (faded) return;
+    faded = true;
+    if (!warnImg.parentNode) return;
+    warnImg.style.opacity = "0";
+    setTimeout(function() {
+      if (warnImg.parentNode) warnImg.remove();
+    }, 900);
+  }
+
+  boomSfx.onended = fadeOutWarning;
+  boomSfx.onerror = function() { setTimeout(fadeOutWarning, 1100); };
+  boomSfx.play().catch(function() { setTimeout(fadeOutWarning, 1100); });
+  setTimeout(fadeOutWarning, 2500);
+}
+
+function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn, fallbackZone, hoverScale) {
   const layer = document.createElement("img");
   layer.src = normalSrc;
-  layer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:25;";
+  layer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:25;transition:transform 0.14s ease;transform-origin:center center;";
   scr.appendChild(layer);
 
   const hitCanvas = document.createElement("canvas");
@@ -255,10 +284,12 @@ function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn, fallbackZone
     if (hit && !isOver) {
       isOver = true;
       layer.src = hoverSrc;
+      if (hoverScale) layer.style.transform = "scale(" + hoverScale + ")";
       scr.style.cursor = "pointer";
     } else if (!hit && isOver) {
       isOver = false;
       layer.src = normalSrc;
+      if (hoverScale) layer.style.transform = "scale(1)";
       scr.style.cursor = "auto";
     }
   }
@@ -435,6 +466,7 @@ function showGameOver() {
   logoImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:20;";
   scr.appendChild(logoImg);
 
+  // Try Again fades in smoothly 2 seconds AFTER the 1.5s Game Over logo spin finishes (at 3.5s) & scales up slightly on hover
   const tryTimer = setTimeout(function() {
     if (!scr.contains(logoImg)) return;
     const tryLayer = makeOriginalSpotOverlayBtn(
@@ -445,11 +477,16 @@ function showGameOver() {
         clearLevelView();
         showMenu(true);
       },
-      { x1: 0.2, x2: 0.8, y1: 0.55, y2: 0.92 }
+      { x1: 0.2, x2: 0.8, y1: 0.55, y2: 0.92 },
+      1.07
     );
     tryLayer.style.opacity = "0";
-    tryLayer.classList.add("try-again-fade");
-  }, 3000);
+    tryLayer.style.transition = "opacity 1.2s ease, transform 0.14s ease";
+    void tryLayer.offsetWidth;
+    requestAnimationFrame(function() {
+      tryLayer.style.opacity = "1";
+    });
+  }, 3500);
 
   activeCleanups.push(function() { clearTimeout(tryTimer); });
 }
@@ -505,6 +542,36 @@ function showLevel1Page2() {
   );
 }
 
+function showLevel2ComingSoon() {
+  clearLevelView();
+  scr.style.backgroundImage = "none";
+
+  const box = document.createElement("div");
+  box.style.cssText = "width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;";
+
+  const h = document.createElement("h1");
+  h.style.cssText = "font-size:44px;color:#000000;margin-bottom:14px;";
+  h.innerText = "LEVEL 2 COMING SOON";
+  box.appendChild(h);
+
+  const p = document.createElement("p");
+  p.style.cssText = "font-size:20px;font-weight:bold;color:#222222;margin-bottom:24px;";
+  p.innerText = "Tell me what crazy idea we should build for Level 2!";
+  box.appendChild(p);
+
+  const b = document.createElement("button");
+  b.className = "paint-btn";
+  b.innerText = "BACK TO MENU";
+  b.onclick = function() {
+    if (typeof popSound === "function") popSound();
+    clearLevelView();
+    showMenu(false);
+  };
+  box.appendChild(b);
+
+  scr.appendChild(box);
+}
+
 function runLevel1Game() {
   clearLevelView();
   scr.style.backgroundImage = "url('" + ART_L.l1Bg + "')";
@@ -518,12 +585,13 @@ function runLevel1Game() {
   mountLivesHUD();
 
   const bubbleImg = document.createElement("img");
-  bubbleImg.style.cssText = "position:absolute;width:175px;height:115px;object-fit:contain;pointer-events:none;z-index:45;display:none;";
+  bubbleImg.style.cssText = "position:absolute;width:195px;height:130px;object-fit:contain;pointer-events:none;z-index:45;display:none;";
   scr.appendChild(bubbleImg);
 
+  // Bigger Bobby sprite (158 x 205 px)
   const bobbyEl = document.createElement("img");
   bobbyEl.src = ART_L.bobbyNormal;
-  bobbyEl.style.cssText = "position:absolute;bottom:8px;width:96px;height:126px;object-fit:contain;pointer-events:none;z-index:40;transform:translateX(-50%);";
+  bobbyEl.style.cssText = "position:absolute;bottom:4px;width:158px;height:205px;object-fit:contain;pointer-events:none;z-index:40;transform:translateX(-50%) scaleX(1);";
   scr.appendChild(bobbyEl);
 
   const itemsLayer = document.createElement("div");
@@ -532,9 +600,14 @@ function runLevel1Game() {
 
   const W = scr.clientWidth || 684;
   const H = scr.clientHeight || 488;
+  const minBobbyX = 76;
+  const maxBobbyX = W - 76;
   let bobbyX = W / 2;
-  const bobbyY = H - 70;
-  const moveSpeed = 6.8;
+  let facingDir = 1;
+  const bobbyY = H - 108;
+
+  // Full left side to full right side in 2.5 seconds (150 frames at 60fps)
+  const moveSpeed = (maxBobbyX - minBobbyX) / 150;
 
   let leftHeld = false;
   let rightHeld = false;
@@ -546,8 +619,9 @@ function runLevel1Game() {
   let items = [];
   let finished = false;
   let lastBombTime = performance.now();
-  let nextFoodDelay = 820;
+  let nextFoodDelay = 620;
   let lastFoodSpawn = performance.now();
+  let activeBoomCanvases = [];
 
   function triggerBubble(src, durationMs, type) {
     bubbleImg.src = src;
@@ -574,18 +648,19 @@ function runLevel1Game() {
     vid.src = encodeURIComponent(ART_L.boomVideo);
     vid.playsInline = true;
     const cvs = document.createElement("canvas");
-    cvs.width = 140;
-    cvs.height = 140;
-    cvs.style.cssText = "position:absolute;bottom:4px;left:" + bobbyX + "px;transform:translateX(-50%);width:140px;height:140px;z-index:55;pointer-events:none;";
+    cvs.width = 200;
+    cvs.height = 200;
+    cvs.style.cssText = "position:absolute;bottom:2px;left:" + bobbyX + "px;transform:translateX(-50%);width:200px;height:200px;z-index:55;pointer-events:none;";
     scr.appendChild(cvs);
+    activeBoomCanvases.push(cvs);
     const c2d = cvs.getContext("2d", { willReadFrequently: true });
     let running = true;
 
     function drawBoom() {
       if (!running) return;
       if (vid.readyState >= 2) {
-        c2d.drawImage(vid, 0, 0, 140, 140);
-        const frame = c2d.getImageData(0, 0, 140, 140);
+        c2d.drawImage(vid, 0, 0, 200, 200);
+        const frame = c2d.getImageData(0, 0, 200, 200);
         const d = frame.data;
         for (let p = 0; p < d.length; p += 4) {
           if (d[p + 1] > 110 && d[p + 1] > d[p] * 1.35 && d[p + 1] > d[p + 2] * 1.35) {
@@ -599,6 +674,7 @@ function runLevel1Game() {
 
     function stopBoom() {
       running = false;
+      activeBoomCanvases = activeBoomCanvases.filter(function(el) { return el !== cvs; });
       if (cvs.parentNode) cvs.remove();
     }
 
@@ -636,18 +712,18 @@ function runLevel1Game() {
 
   function findNonOverlappingX(size) {
     for (let attempt = 0; attempt < 30; attempt++) {
-      const candidateX = 44 + Math.random() * (W - 88);
+      const candidateX = 56 + Math.random() * (W - 112);
       let overlaps = false;
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
-        if (Math.abs(it.x - candidateX) < (size + it.size) * 0.72 && it.y < 150) {
+        if (Math.abs(it.x - candidateX) < (size + it.size) * 0.8 && it.y < 190) {
           overlaps = true;
           break;
         }
       }
       if (!overlaps) return candidateX;
     }
-    return 44 + Math.random() * (W - 88);
+    return 56 + Math.random() * (W - 112);
   }
 
   function spawnFallingItem(forceBomb) {
@@ -665,11 +741,13 @@ function runLevel1Game() {
       }
     }
 
-    const size = chosen.kind === "bomb" ? 54 : 50;
+    // Bigger food, hazards (84px), and bombs (90px)
+    const size = chosen.kind === "bomb" ? 90 : 84;
     const x = findNonOverlappingX(size);
-    const startY = -36;
-    const travelDist = (H - 65) - startY;
-    const framesToReach = chosen.kind === "bomb" ? 240 : 360;
+    const startY = -50;
+    const travelDist = bobbyY - startY;
+    // Food & regular hazards take 3 seconds (180 frames); bombs take 2 seconds (120 frames)
+    const framesToReach = chosen.kind === "bomb" ? 120 : 180;
     const vy = travelDist / framesToReach;
 
     const el = document.createElement("img");
@@ -697,74 +775,82 @@ function runLevel1Game() {
     bubbleImg.style.display = "none";
     itemsLayer.innerHTML = "";
 
+    // Win Banner in exact original position & size
+    const winBannerImg = document.createElement("img");
+    winBannerImg.src = ART_L.winBanner;
+    winBannerImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:75;";
+    scr.appendChild(winBannerImg);
+
+    // Confetti in exact original position & size, fades in over 1 second and lasts the whole cheering sound
+    const confettiImg = document.createElement("img");
+    confettiImg.src = ART_L.winConfetti;
+    confettiImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:80;opacity:0;transition:opacity 1s ease;";
+    scr.appendChild(confettiImg);
+    void confettiImg.offsetWidth;
+    requestAnimationFrame(function() {
+      confettiImg.style.opacity = "1";
+    });
+
+    // Win Bobby jumps up and down the whole time
     bobbyEl.src = ART_L.bobbyWin;
+    bobbyEl.style.transform = "translateX(-50%) scaleX(1)";
+    let jumping = true;
     const jumpStart = performance.now();
     function jumpAnim(now) {
+      if (!jumping) return;
       const elapsed = now - jumpStart;
-      if (elapsed < 2000) {
-        const bounce = Math.abs(Math.sin(elapsed * 0.012)) * 42;
-        bobbyEl.style.bottom = (8 + bounce) + "px";
-        requestAnimationFrame(jumpAnim);
-      } else {
-        bobbyEl.style.bottom = "8px";
-        showLevel1ClearedScreen();
-      }
+      const bounce = Math.abs(Math.sin(elapsed * 0.012)) * 48;
+      bobbyEl.style.bottom = (4 + bounce) + "px";
+      requestAnimationFrame(jumpAnim);
     }
     requestAnimationFrame(jumpAnim);
-  }
 
-  function showLevel1ClearedScreen() {
-    clearLevelView();
-    scr.style.backgroundImage = "url('" + ART_L.l1Bg + "')";
+    // Win screen lasts for the EXACT duration of crowd_small_chil_ec049202_9klCwI6.mp3!
+    const cheerSfx = new Audio(ART_L.winCheeringSfx);
+    let advanced = false;
+    function finishWinScreen() {
+      if (advanced) return;
+      advanced = true;
+      jumping = false;
+      showLevel2ComingSoon();
+    }
 
-    const box = document.createElement("div");
-    box.style.cssText = "width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;";
-
-    const winPic = document.createElement("img");
-    winPic.src = ART_L.bobbyWin;
-    winPic.style.cssText = "width:130px;height:160px;object-fit:contain;margin-bottom:10px;";
-    box.appendChild(winPic);
-
-    const h = document.createElement("h1");
-    h.style.cssText = "color:#00aa00;margin:6px 0;text-shadow:2px 2px 0 #fff;";
-    h.innerText = "LEVEL 1 CLEARED! 🎉";
-    box.appendChild(h);
-
-    const p = document.createElement("p");
-    p.style.cssText = "font-size:20px;font-weight:bold;color:#000;text-shadow:1px 1px 0 #fff;";
-    p.innerText = "Bobby is full! Ready for Level 2 whenever you are!";
-    box.appendChild(p);
-
-    const b = document.createElement("button");
-    b.className = "paint-btn";
-    b.innerText = "BACK TO MENU";
-    b.onclick = function() {
-      if (typeof popSound === "function") popSound();
-      clearLevelView();
-      showMenu(false);
-    };
-    box.appendChild(b);
-
-    scr.appendChild(box);
+    cheerSfx.onended = finishWinScreen;
+    cheerSfx.onerror = function() { setTimeout(finishWinScreen, 4000); };
+    cheerSfx.play().catch(function() { setTimeout(finishWinScreen, 4000); });
   }
 
   function gameLoop(now) {
     if (finished) return;
 
-    if (leftHeld) bobbyX -= moveSpeed;
-    if (rightHeld) bobbyX += moveSpeed;
-    if (bobbyX < 48) bobbyX = 48;
-    if (bobbyX > W - 48) bobbyX = W - 48;
-    bobbyEl.style.left = bobbyX + "px";
+    if (leftHeld && !rightHeld) {
+      bobbyX -= moveSpeed;
+      facingDir = -1;
+    } else if (rightHeld && !leftHeld) {
+      bobbyX += moveSpeed;
+      facingDir = 1;
+    }
+    if (bobbyX < minBobbyX) bobbyX = minBobbyX;
+    if (bobbyX > maxBobbyX) bobbyX = maxBobbyX;
 
-    if (now - lastBombTime >= 5000) {
+    bobbyEl.style.left = bobbyX + "px";
+    bobbyEl.style.transform = "translateX(-50%) scaleX(" + facingDir + ")";
+
+    // Explosion video follows Bobby live
+    for (let b = 0; b < activeBoomCanvases.length; b++) {
+      activeBoomCanvases[b].style.left = bobbyX + "px";
+    }
+
+    // Bomb spawns every 8 seconds
+    if (now - lastBombTime >= 8000) {
       lastBombTime = now;
       spawnFallingItem(true);
     }
 
+    // Random food/non-bomb hazards (max 8 items on screen)
     if (now - lastFoodSpawn >= nextFoodDelay) {
       lastFoodSpawn = now;
-      nextFoodDelay = 750 + Math.random() * 650;
+      nextFoodDelay = 580 + Math.random() * 520;
       spawnFallingItem(false);
     }
 
@@ -778,11 +864,11 @@ function runLevel1Game() {
       const dx = Math.abs(it.x - bobbyX);
       const dy = Math.abs(it.y - bobbyY);
 
-      if (it.kind === "food" && dx < 95 && dy < 145) {
+      if (it.kind === "food" && dx < 130 && dy < 195) {
         foodCloseToMouth = true;
       }
 
-      if (dx < 42 && dy < 46) {
+      if (dx < 66 && dy < 74) {
         const wasBomb = it.kind === "bomb";
         it.el.remove();
         items.splice(i, 1);
@@ -818,17 +904,17 @@ function runLevel1Game() {
             finished = true;
             setTimeout(function() {
               showGameOver();
-            }, wasBomb ? 550 : 250);
+            }, wasBomb ? 650 : 250);
             return;
           } else {
-            new Audio(ART_L.vineBoomSfx).play().catch(function() {});
+            triggerLifeLostWarning();
             animateLifeDrop(lives);
           }
         }
         continue;
       }
 
-      if (it.y > H + 40) {
+      if (it.y > H + 55) {
         const wasBomb = it.kind === "bomb";
         it.el.remove();
         items.splice(i, 1);
@@ -836,6 +922,7 @@ function runLevel1Game() {
       }
     }
 
+    // 5-second hunger timer -> Drooling Bobby + "IM HUNGRY FEED ME" side bubble
     const isHungry = (now - lastFedTime >= 5000);
     if (isHungry && now >= grossUntil && activeBubbleType !== "hungry") {
       triggerBubble(ART_L.bubbleHungry, 999999, "hungry");
@@ -851,16 +938,23 @@ function runLevel1Game() {
       bobbyEl.src = ART_L.bobbyNormal;
     }
 
+    // Speech bubble flips with Bobby & follows him smoothly without clipping off-screen
     if (bubbleImg.style.display === "block") {
       if (now > bubbleUntil && activeBubbleType !== "hungry") {
         bubbleImg.style.display = "none";
         activeBubbleType = "";
       } else {
-        bubbleImg.style.bottom = "64px";
-        if (bobbyX > W * 0.62) {
-          bubbleImg.style.left = (bobbyX - 210) + "px";
+        bubbleImg.style.bottom = "102px";
+        let placeOnLeft = (facingDir === -1);
+        if (bobbyX > W - 260) placeOnLeft = true;
+        if (bobbyX < 260) placeOnLeft = false;
+
+        if (placeOnLeft) {
+          bubbleImg.style.left = (bobbyX - 245) + "px";
+          bubbleImg.style.transform = "scaleX(-1)";
         } else {
-          bubbleImg.style.left = (bobbyX + 42) + "px";
+          bubbleImg.style.left = (bobbyX + 54) + "px";
+          bubbleImg.style.transform = "scaleX(1)";
         }
       }
     }
