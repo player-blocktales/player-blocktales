@@ -774,7 +774,6 @@ function runLevel1Game() {
     winBannerImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:75;";
     scr.appendChild(winBannerImg);
 
-    // Slightly smaller confetti (78% scale), fades in over 1s and lasts the whole cheering sound
     const confettiImg = document.createElement("img");
     confettiImg.src = ART_L.winConfetti;
     confettiImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:80;opacity:0;transform:scale(0.78);transform-origin:center top;transition:opacity 1s ease;";
@@ -784,6 +783,7 @@ function runLevel1Game() {
       confettiImg.style.opacity = "1";
     });
 
+    // ONLY the Win speech bubble appears on Bobby's LEFT side!
     const winSpeechImg = document.createElement("img");
     winSpeechImg.src = ART_L.winBubble;
     winSpeechImg.style.cssText = "position:absolute;width:195px;height:130px;object-fit:contain;pointer-events:none;z-index:78;left:" + Math.max(8, bobbyX - 245) + "px;bottom:102px;";
@@ -925,17 +925,14 @@ function runLevel1Game() {
       bobbyEl.src = ART_L.bobbyNormal;
     }
 
+    // All regular text bubbles ALWAYS appear on Bobby's RIGHT side!
     if (bubbleImg.style.display === "block") {
       if (now > bubbleUntil && activeBubbleType !== "hungry") {
         bubbleImg.style.display = "none";
         activeBubbleType = "";
       } else {
         bubbleImg.style.bottom = "102px";
-        if (bobbyX > W - 260) {
-          bubbleImg.style.left = (bobbyX - 245) + "px";
-        } else {
-          bubbleImg.style.left = (bobbyX + 54) + "px";
-        }
+        bubbleImg.style.left = (bobbyX + 54) + "px";
       }
     }
 
