@@ -1,5 +1,4 @@
 const ART_L = {
-  // Instructions Y/N & Level Instructions Pages
   instPromptBg: "Untitled18_20261217212054.png",
   levelInstBg: "Untitled25_20261219153522.png",
   page1: "Untitled25_20261219161729.png",
@@ -11,19 +10,16 @@ const ART_L = {
   backBtn: "Untitled25_20261219161842.png",
   backHover: "Untitled25_20261219161846.png",
 
-  // Custom Bottom-Left Lives Counter (lives: + 3 / 2 / 1)
   livesLabel: "Untitled20_20261218145741.png",
   num3: "Untitled20_20261218145923.png",
   num2: "Untitled20_20261218150111.png",
   num1: "Untitled20_20261218150128.png",
 
-  // Custom Game Over Screen & Try Again
   gameOverBg: "Untitled21_20261218151639.png",
   gameOverLogo: "Untitled21_20261218151632.png",
   tryAgainBtn: "Untitled19_20261218145123.png",
   tryAgainHover: "Untitled19_20261218145134.png",
 
-  // Level 1 Background & Bobby (5 Expressions)
   l1Bg: "Untitled25_20261219164326.png",
   bobbyNormal: "Untitled23_20261219145744.png",
   bobbyOpen: "Untitled23_20261219145737.png",
@@ -31,13 +27,11 @@ const ART_L = {
   bobbyGross: "Untitled23_20261219145726.png",
   bobbyWin: "Untitled23_20261219145722.png",
 
-  // Side Speech Bubbles
   bubbleHungry: "Untitled24_20261219150409.png",
   bubbleBattery: "Untitled24_20261219150533.png",
   bubbleVeggie: "Untitled24_20261219150639.png",
   bubbleSus: "Untitled24_20261219150725.png",
 
-  // Foods & Hazards
   burger: "Untitled25_20261219162940.png",
   pizza: "Untitled25_20261219163553.png",
   donut: "Untitled25_20261219163834.png",
@@ -48,7 +42,6 @@ const ART_L = {
   bomb: "Untitled24_20261219153317.png",
   amogus: "amoungus.jpeg",
 
-  // Videos & Sound Effects
   boomVideo: "Screen recording 2026-12-16 2.50.01 PM.webm",
   bombFuseSfx: "bomb-fuse.mp3",
   vineBoomSfx: "vine-boom.mp3",
@@ -152,6 +145,27 @@ function clearLevelView() {
   }
 }
 
+// Re-bind the Play button reliably every time the menu opens!
+function bindPlayButtonHook() {
+  const playSlot = document.getElementById("slot-play");
+  if (playSlot) {
+    playSlot.onclick = function() {
+      if (typeof popSound === "function") popSound();
+      lives = 3;
+      showInstructionsPrompt();
+    };
+  }
+}
+
+if (typeof showMenu === "function") {
+  const origShowMenu = showMenu;
+  showMenu = function(fade) {
+    origShowMenu(fade);
+    bindPlayButtonHook();
+  };
+}
+bindPlayButtonHook();
+
 function mountLivesHUD() {
   const hud = document.createElement("div");
   hud.id = "custom-lives-hud";
@@ -188,7 +202,7 @@ function animateLifeDrop(newLives) {
   }, 200);
 }
 
-function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn) {
+function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn, fallbackZone) {
   const layer = document.createElement("img");
   layer.src = normalSrc;
   layer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:25;";
@@ -196,27 +210,48 @@ function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn) {
 
   const hitCanvas = document.createElement("canvas");
   const hCtx = hitCanvas.getContext("2d", { willReadFrequently: true });
+  let pixelReady = false;
+
   const probe = new Image();
-  probe.src = normalSrc;
+  probe.crossOrigin = "anonymous";
   probe.onload = function() {
-    hitCanvas.width = probe.naturalWidth || 740;
-    hitCanvas.height = probe.naturalHeight || 560;
-    hCtx.drawImage(probe, 0, 0, hitCanvas.width, hitCanvas.height);
+    try {
+      hitCanvas.width = probe.naturalWidth || 740;
+      hitCanvas.height = probe.naturalHeight || 560;
+      hCtx.drawImage(probe, 0, 0, hitCanvas.width, hitCanvas.height);
+      hCtx.getImageData(0, 0, 1, 1);
+      pixelReady = true;
+    } catch (err) {
+      pixelReady = false;
+    }
   };
+  probe.src = normalSrc;
 
   let isOver = false;
-  function checkPixel(e) {
+  function checkHit(e) {
     const rect = scr.getBoundingClientRect();
     const rx = (e.clientX - rect.left) / rect.width;
     const ry = (e.clientY - rect.top) / rect.height;
-    if (rx < 0 || rx > 1 || ry < 0 || ry > 1 || !hitCanvas.width) return false;
-    const px = Math.floor(rx * hitCanvas.width);
-    const py = Math.floor(ry * hitCanvas.height);
-    return hCtx.getImageData(px, py, 1, 1).data[3] > 25;
+    if (rx < 0 || rx > 1 || ry < 0 || ry > 1) return false;
+
+    if (pixelReady && hitCanvas.width > 0) {
+      try {
+        const px = Math.floor(rx * hitCanvas.width);
+        const py = Math.floor(ry * hitCanvas.height);
+        return hCtx.getImageData(px, py, 1, 1).data[3] > 20;
+      } catch (err) {
+        pixelReady = false;
+      }
+    }
+
+    if (fallbackZone) {
+      return rx >= fallbackZone.x1 && rx <= fallbackZone.x2 && ry >= fallbackZone.y1 && ry <= fallbackZone.y2;
+    }
+    return false;
   }
 
   function onMove(e) {
-    const hit = checkPixel(e);
+    const hit = checkHit(e);
     if (hit && !isOver) {
       isOver = true;
       layer.src = hoverSrc;
@@ -229,7 +264,7 @@ function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn) {
   }
 
   function onClick(e) {
-    if (checkPixel(e)) {
+    if (checkHit(e)) {
       cleanup();
       if (typeof popSound === "function") popSound();
       onClickFn();
@@ -245,13 +280,8 @@ function makeOriginalSpotOverlayBtn(normalSrc, hoverSrc, onClickFn) {
   scr.addEventListener("mousemove", onMove);
   scr.addEventListener("click", onClick);
   activeCleanups.push(cleanup);
-  return cleanup;
+  return layer;
 }
-
-playScreen = function() {
-  lives = 3;
-  showInstructionsPrompt();
-};
 
 function showInstructionsPrompt() {
   renderYesNoScreen(
@@ -407,21 +437,18 @@ function showGameOver() {
 
   const tryTimer = setTimeout(function() {
     if (!scr.contains(logoImg)) return;
-    makeOriginalSpotOverlayBtn(
+    const tryLayer = makeOriginalSpotOverlayBtn(
       ART_L.tryAgainBtn,
       ART_L.tryAgainHover,
       function() {
         lives = 3;
         clearLevelView();
         showMenu(true);
-      }
+      },
+      { x1: 0.2, x2: 0.8, y1: 0.55, y2: 0.92 }
     );
-    const layers = scr.querySelectorAll("img");
-    const tryLayer = layers[layers.length - 1];
-    if (tryLayer) {
-      tryLayer.style.opacity = "0";
-      tryLayer.classList.add("try-again-fade");
-    }
+    tryLayer.style.opacity = "0";
+    tryLayer.classList.add("try-again-fade");
   }, 3000);
 
   activeCleanups.push(function() { clearTimeout(tryTimer); });
@@ -448,7 +475,8 @@ function showLevel1Page1() {
   makeOriginalSpotOverlayBtn(
     ART_L.nextBtn,
     ART_L.nextHover,
-    function() { showLevel1Page2(); }
+    function() { showLevel1Page2(); },
+    { x1: 0.65, x2: 0.98, y1: 0.72, y2: 0.98 }
   );
 }
 
@@ -465,13 +493,15 @@ function showLevel1Page2() {
   makeOriginalSpotOverlayBtn(
     ART_L.backBtn,
     ART_L.backHover,
-    function() { showLevel1Page1(); }
+    function() { showLevel1Page1(); },
+    { x1: 0.02, x2: 0.35, y1: 0.72, y2: 0.98 }
   );
 
   makeOriginalSpotOverlayBtn(
     ART_L.okBtn,
     ART_L.okHover,
-    function() { runLevel1Game(); }
+    function() { runLevel1Game(); },
+    { x1: 0.65, x2: 0.98, y1: 0.72, y2: 0.98 }
   );
 }
 
