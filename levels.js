@@ -30,6 +30,7 @@ const ART_L = {
 
   winBanner: "Untitled26_20261219231737.png",
   winConfetti: "Untitled27_20261219234122.png",
+  winBubble: "Untitled28_20261220003950.png",
   winCheeringSfx: "crowd_small_chil_ec049202_9klCwI6.mp3",
 
   bubbleHungry: "Untitled24_20261219150409.png",
@@ -602,7 +603,6 @@ function runLevel1Game() {
   let bobbyX = W / 2;
   const bobbyY = H - 108;
 
-  // Faster Bobby (~1.8s across the full screen)
   const moveSpeed = (maxBobbyX - minBobbyX) / 108;
 
   let leftHeld = false;
@@ -708,18 +708,18 @@ function runLevel1Game() {
 
   function findNonOverlappingX(size) {
     for (let attempt = 0; attempt < 30; attempt++) {
-      const candidateX = 56 + Math.random() * (W - 112);
+      const candidateX = 64 + Math.random() * (W - 128);
       let overlaps = false;
       for (let i = 0; i < items.length; i++) {
         const it = items[i];
-        if (Math.abs(it.x - candidateX) < (size + it.size) * 0.8 && it.y < 190) {
+        if (Math.abs(it.x - candidateX) < (size + it.size) * 0.82 && it.y < 210) {
           overlaps = true;
           break;
         }
       }
       if (!overlaps) return candidateX;
     }
-    return 56 + Math.random() * (W - 112);
+    return 64 + Math.random() * (W - 128);
   }
 
   function spawnFallingItem(forceBomb) {
@@ -737,9 +737,10 @@ function runLevel1Game() {
       }
     }
 
-    const size = chosen.kind === "bomb" ? 90 : 84;
+    // Foods & regular hazards are bigger (104px), bombs (108px), while Amoungus stays at 84px!
+    const size = chosen.kind === "bomb" ? 108 : (chosen.kind === "amogus" ? 84 : 104);
     const x = findNonOverlappingX(size);
-    const startY = -50;
+    const startY = -58;
     const travelDist = bobbyY - startY;
     const framesToReach = chosen.kind === "bomb" ? 120 : 180;
     const vy = travelDist / framesToReach;
@@ -783,6 +784,12 @@ function runLevel1Game() {
       confettiImg.style.opacity = "1";
     });
 
+    // Win Speech Bubble (Untitled28_20261220003950.png) on the left of Bobby, following him!
+    const winSpeechImg = document.createElement("img");
+    winSpeechImg.src = ART_L.winBubble;
+    winSpeechImg.style.cssText = "position:absolute;width:195px;height:130px;object-fit:contain;pointer-events:none;z-index:78;left:" + Math.max(8, bobbyX - 245) + "px;bottom:102px;";
+    scr.appendChild(winSpeechImg);
+
     bobbyEl.src = ART_L.bobbyWin;
     let jumping = true;
     const jumpStart = performance.now();
@@ -791,6 +798,8 @@ function runLevel1Game() {
       const elapsed = now - jumpStart;
       const bounce = Math.abs(Math.sin(elapsed * 0.012)) * 48;
       bobbyEl.style.bottom = (4 + bounce) + "px";
+      winSpeechImg.style.left = Math.max(8, bobbyX - 245) + "px";
+      winSpeechImg.style.bottom = (102 + bounce) + "px";
       requestAnimationFrame(jumpAnim);
     }
     requestAnimationFrame(jumpAnim);
@@ -844,11 +853,11 @@ function runLevel1Game() {
       const dx = Math.abs(it.x - bobbyX);
       const dy = Math.abs(it.y - bobbyY);
 
-      if (it.kind === "food" && dx < 130 && dy < 195) {
+      if (it.kind === "food" && dx < 140 && dy < 205) {
         foodCloseToMouth = true;
       }
 
-      if (dx < 66 && dy < 74) {
+      if (dx < 72 && dy < 80) {
         const wasBomb = it.kind === "bomb";
         it.el.remove();
         items.splice(i, 1);
@@ -894,7 +903,7 @@ function runLevel1Game() {
         continue;
       }
 
-      if (it.y > H + 55) {
+      if (it.y > H + 60) {
         const wasBomb = it.kind === "bomb";
         it.el.remove();
         items.splice(i, 1);
@@ -917,7 +926,6 @@ function runLevel1Game() {
       bobbyEl.src = ART_L.bobbyNormal;
     }
 
-    // Speech bubble follows Bobby smoothly without flipping text backwards
     if (bubbleImg.style.display === "block") {
       if (now > bubbleUntil && activeBubbleType !== "hungry") {
         bubbleImg.style.display = "none";
